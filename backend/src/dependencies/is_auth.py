@@ -5,7 +5,7 @@ from src.utils.settings import settings
 from src.models.user import UserModel
 import jwt
 
-def is_authenticated(request:Request,db:AsyncSession=Depends(get_db)):
+async def is_authenticated(request:Request,db:AsyncSession=Depends(get_db)):
 
     token = None
     auth_header = request.headers.get("authorization")
@@ -33,7 +33,7 @@ def is_authenticated(request:Request,db:AsyncSession=Depends(get_db)):
             detail="Invalid or expired token",
         )
 
-    user = db.get(UserModel, user_id)
+    user = await db.get(UserModel, user_id)
 
     if not user:
         raise HTTPException(
