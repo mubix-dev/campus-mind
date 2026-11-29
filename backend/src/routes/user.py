@@ -15,6 +15,6 @@ async def register(body:UserCreateSchema,db:AsyncSession=Depends(get_db)):
 async def login(body:UserLoginSchema,response:Response,db:AsyncSession=Depends(get_db)):
     return await user.login(body,response,db)
 
-@user_router.get("/me",status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limiter)])
+@user_router.get("/me",response_model=UserOutputSchema, status_code=status.HTTP_200_OK)
 async def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
     return await user.get_curr_user(request,db)
