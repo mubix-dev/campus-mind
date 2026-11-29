@@ -21,7 +21,7 @@ async def register(body:UserCreateSchema,db:AsyncSession):
 
     result = await db.execute(
         select(UserModel).where(
-            UserModel.email == body.email
+            UserModel.email == body.email.lower()
         )
     )
 
@@ -51,7 +51,7 @@ async def register(body:UserCreateSchema,db:AsyncSession):
     try:
         new_user = UserModel(
             name = body.name,
-            email = body.email,
+            email = body.email.lower(),
             password = hashed_password
         )
 
@@ -71,7 +71,7 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
 
     result = await db.execute(
         select(UserModel).where(
-            UserModel.email == body.email
+            UserModel.email == body.email.lower()
         )
     )
 
@@ -104,7 +104,7 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
     return {"token":token,"token_type":"bearer"}
 
 
-def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
+async def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
 
     token = None
     auth_header = request.headers.get("authorization")
@@ -132,7 +132,7 @@ def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
             detail="Invalid or expired token",
         )
 
-    user = db.get(UserModel, user_id)
+    user = await db.get(UserModel, user_id)
 
     if not user:
         raise HTTPException(
