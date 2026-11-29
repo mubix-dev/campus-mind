@@ -2,11 +2,12 @@ from src.schemas.user import UserCreateSchema,UserLoginSchema,UserOutputSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from src.models.user import UserModel
-from fastapi import HTTPException,status,Response
+from fastapi import HTTPException,status,Response,Request,Depends
 from pwdlib import PasswordHash
 import jwt
 from datetime import datetime,timezone,timedelta
 from src.utils.settings import settings
+from src.utils.db import get_db
 
 password_hash = PasswordHash.recommended()
 
@@ -101,3 +102,42 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
 
 
     return {"token":token,"token_type":"bearer"}
+
+
+def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
+
+    token = None
+    auth_header = request.headers.get("authorization")
+    cookie_token = request.cookies.get("token")
+
+    if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header.split(" ")[1]
+    elif cookie_token:
+        token = cookie_token
+
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated. No token provided in headers or cookies.",
+        )
+
+    try:
+        data = jwt.decode(
+            token,settings.SECRET_KEY,[settings.ALGORITHM]
+        )
+        user_id = int(data.get("_id"))
+    except jwt.InvalidTokenError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token",
+        )
+
+    user = db.get(UserModel, user_id)
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found"
+        )
+
+    return user
+
