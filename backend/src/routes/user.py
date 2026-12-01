@@ -1,4 +1,4 @@
-from fastapi import APIRouter,status,Depends,Response,Request
+from fastapi import APIRouter,status,Depends,Response
 from src.schemas.user import UserCreateSchema,UserOutputSchema,UserLoginSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.utils.db import get_db
@@ -18,8 +18,8 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession=Depends(g
     return await user.login(body,response,db)
 
 @user_router.get("/me",response_model=UserOutputSchema, status_code=status.HTTP_200_OK)
-async def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
-    return await user.get_curr_user(request,db)
+async def get_me(current_user:UserModel=Depends(is_authenticated)):
+    return current_user
 
 @user_router.delete("/me",status_code=status.HTTP_204_NO_CONTENT)
 async def delete_me(current_user:UserModel=Depends(is_authenticated),db:AsyncSession=Depends(get_db)):
