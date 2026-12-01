@@ -1,4 +1,4 @@
-from src.schemas.user import UserCreateSchema,UserLoginSchema,UserOutputSchema
+from src.schemas.user import UserCreateSchema,UserLoginSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from src.models.user import UserModel
