@@ -27,7 +27,7 @@ async def is_authenticated(request:Request,db:AsyncSession=Depends(get_db)):
             token,settings.SECRET_KEY,[settings.ALGORITHM]
         )
         user_id = int(data.get("_id"))
-    except jwt.InvalidTokenError:
+    except (jwt.InvalidTokenError, TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
