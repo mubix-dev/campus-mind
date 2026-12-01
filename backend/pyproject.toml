@@ -11,10 +11,13 @@ dependencies = [
     "alembic>=1.20.0",
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.143.3",
+    "joblib>=1.6.0",
+    "pandas>=3.1.2",
     "pwdlib[argon2]>=0.3.1",
     "pydantic-settings>=2.16.0",
     "pyjwt>=2.15.1",
     "redis>=8.1.0",
+    "scikit-learn==1.9.0",
     "sqlalchemy[asyncio]>=2.1.5",
 ]
 
