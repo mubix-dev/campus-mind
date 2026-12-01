@@ -3,7 +3,7 @@ from fastapi import Request,HTTPException,status
 
 
 async def rate_limiter(request:Request):
-    key = f"ip:{request.client.host}"
+    key = f"rl:{request.url.path}:{request.client.host}"
     requests = await redis_client.incr(key)
 
     if requests == 1:
