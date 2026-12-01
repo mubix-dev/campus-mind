@@ -4,6 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.utils.db import get_db
 from src.controllers import user
 from src.dependencies.rate_limit import rate_limiter
+from src.dependencies.is_auth import is_authenticated
+from src.models.user import UserModel
 
 user_router = APIRouter(prefix="/users")
 
@@ -18,3 +20,7 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession=Depends(g
 @user_router.get("/me",response_model=UserOutputSchema, status_code=status.HTTP_200_OK)
 async def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
     return await user.get_curr_user(request,db)
+
+@user_router.delete("/me",status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(current_user:UserModel=Depends(is_authenticated),db:AsyncSession=Depends(get_db)):
+    await user.delete_user(current_user,db)
