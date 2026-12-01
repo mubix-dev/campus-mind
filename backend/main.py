@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from src.utils.db import Base,engine
 from src.routes.user import user_router
 from src.routes.assessment import assessment_router
+from src.routes.health import health_router
 from src.utils.redis import redis_client
 from src.services.predictor import load_model
 
@@ -22,6 +23,7 @@ app = FastAPI(title="CampusMind", lifespan=lifespan)
 
 app.include_router(user_router,prefix="/api/v1")
 app.include_router(assessment_router,prefix="/api/v1")
+app.include_router(health_router,prefix="/api/v1")
 
 
 @app.get("/")
