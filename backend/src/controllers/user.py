@@ -141,3 +141,12 @@ async def get_curr_user(request:Request,db:AsyncSession=Depends(get_db)):
 
     return user
 
+
+async def delete_user(current_user:UserModel,db:AsyncSession):
+    try:
+        await db.delete(current_user)
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        raise
+
