@@ -1,4 +1,3 @@
-# src/schemas/assessment.py
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
