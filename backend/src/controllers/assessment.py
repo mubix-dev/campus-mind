@@ -5,7 +5,7 @@ from src.models.assessment import AssessmentModel
 from src.models.user import UserModel
 from src.schemas.assessment import AssessmentCreateSchema
 from src.services.predictor import predict_score,get_band
-
+from src.services.insight import generate_insight,fallback_insight
 
 async def create_assessment(body:AssessmentCreateSchema,user:UserModel,db:AsyncSession):
     score = predict_score(body)
@@ -46,3 +46,31 @@ async def get_assessment(assessment_id:int,user:UserModel,db:AsyncSession):
     if not row or row.user_id != user.id:
         raise HTTPException(status.HTTP_404_NOT_FOUND,"Assessment not found!")
     return row
+
+
+async def analyze_assessment(assessment_id:int,user:UserModel,db:AsyncSession):
+    result = await db.execute(
+        select(AssessmentModel)
+        .where(AssessmentModel.user_id == user.id)
+        .where(AssessmentModel.id == assessment_id)
+    )
+
+    assessment = result.scalar_one_or_none()
+
+    if not assessment:
+        raise HTTPException(status_code=404, detail="Assessment not found")
+
+    if assessment.insight:
+        return assessment
+
+    insight = await generate_insight(assessment)
+
+    if insight is None:
+        assessment.insight = fallback_insight(assessment)   # returned, but not committed → not saved
+        return assessment
+
+    assessment.insight = insight
+    await db.commit()
+    await db.refresh(assessment)
+
+    return assessment
