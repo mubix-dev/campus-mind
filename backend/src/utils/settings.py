@@ -9,5 +9,7 @@ class Settings(BaseSettings):
     SECRET_KEY:str
     ALGORITHM :str
     REDIS_URL :str
+    LLM_API_KEY:str
+    LLM_MODEL:str
 
 settings = Settings()
