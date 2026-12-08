@@ -11,6 +11,7 @@ engine = create_async_engine(
 
 AsyncLocalSession = async_sessionmaker(
     bind=engine,
+    expire_on_commit=False,   # objects stay readable after commit (needed in async code)
 )
 
 async def get_db():
