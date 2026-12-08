@@ -3,7 +3,7 @@ import joblib
 import pandas as pd
 from src.schemas.assessment import AssessmentCreateSchema
 
-MODEL_PATH = Path(__file__).resolve().parents[3]/"training"/"Mental_Health_Model.pkl"
+MODEL_PATH = Path(__file__).resolve().parents[2]/"ml"/"Mental_Health_Model.pkl"
 MODEL_VERSION = "1.0.0"   
 
 
