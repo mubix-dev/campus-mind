@@ -25,3 +25,10 @@ async def get_one(assessment_id: int,
                   user: UserModel = Depends(is_authenticated),
                   db: AsyncSession = Depends(get_db)):
     return await assessment.get_assessment(assessment_id, user, db)
+
+@assessment_router.post("/{assessment_id}/analyze",response_model=AssessmentOutputSchema,status_code=status.HTTP_200_OK)
+async def analyze_assessment(assessment_id:int,
+                             user:UserModel=Depends(is_authenticated),
+                             db:AsyncSession=Depends(get_db)
+                            ):
+    return await assessment.analyze_assessment(assessment_id,user,db)
