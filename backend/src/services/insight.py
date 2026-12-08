@@ -5,7 +5,10 @@ from src.schemas.insight import Insight
 
 llm = ChatGoogleGenerativeAI(
     model = settings.LLM_MODEL,
-    api_key = settings.LLM_API_KEY
+    api_key = settings.LLM_API_KEY,
+    thinking_level = "low",   # default thinking made replies take 30 s+
+    timeout = 20,             # seconds; default was no timeout at all
+    max_retries = 1,          # default was 6 retries, which looked like a hang
 )
 
 structured_llm = llm.with_structured_output(Insight)
