@@ -2,13 +2,17 @@ from src.schemas.user import UserCreateSchema,UserLoginSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from src.models.user import UserModel
-from fastapi import HTTPException,status,Response
+from fastapi import HTTPException,status,Response,UploadFile
 from pwdlib import PasswordHash
 import jwt
 from datetime import datetime,timezone,timedelta
 from src.utils.settings import settings
+from src.services.profile_pic import upload_profile_pic,delete_profile_pic
 
 password_hash = PasswordHash.recommended()
+
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
+MAX_IMAGE_SIZE = 5 * 1024 * 1024   # 5 MB
 
 def get_hashed_password(password):
     return password_hash.hash(password)
@@ -103,6 +107,37 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
     return {"token":token,"token_type":"bearer"}
 
 
+async def update_profile_pic(file:UploadFile,current_user:UserModel,db:AsyncSession):
+    if file.content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only JPG, PNG or WEBP images are allowed"
+        )
+
+    data = await file.read()
+    if len(data) > MAX_IMAGE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail="Image must be 5 MB or smaller"
+        )
+
+    # Release the DB connection while uploading (same reason as in analyze_assessment).
+    await db.commit()
+    try:
+        url = await upload_profile_pic(current_user.id, data)
+    except Exception as e:
+        print("Profile pic upload failed:", e)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not upload the image, please try again"
+        )
+
+    current_user.profile_pic_url = url
+    await db.commit()
+    await db.refresh(current_user)
+    return current_user
+
+
 async def delete_user(current_user:UserModel,db:AsyncSession):
     try:
         await db.delete(current_user)
@@ -110,4 +145,11 @@ async def delete_user(current_user:UserModel,db:AsyncSession):
     except Exception:
         await db.rollback()
         raise
+
+    # The account is already gone; a Cloudinary error here shouldn't fail the request.
+    if current_user.profile_pic_url:
+        try:
+            await delete_profile_pic(current_user.id)
+        except Exception as e:
+            print("Profile pic delete failed:", e)
 
