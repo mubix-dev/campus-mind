@@ -11,5 +11,8 @@ class Settings(BaseSettings):
     REDIS_URL :str
     LLM_API_KEY:str
     LLM_MODEL:str
+    CLOUDINARY_CLOUD_NAME:str
+    CLOUDINARY_API_KEY:str
+    CLOUDINARY_API_SECRET:str
 
 settings = Settings()
