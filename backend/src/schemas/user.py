@@ -16,4 +16,5 @@ class UserOutputSchema(BaseModel):
     id: int
     name:str
     email:EmailStr
+    profile_pic_url: str | None = None
     created_at:datetime
