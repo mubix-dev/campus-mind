@@ -9,6 +9,7 @@ class UserModel(Base):
     name = Column(String,nullable=False)
     email=Column(String,unique=True,nullable=False)
     password=Column(String,nullable=False)
+    profile_pic_url=Column(String,nullable=True)
     created_at= Column(DateTime,default=datetime.now)
 
     __table_args__ = (
