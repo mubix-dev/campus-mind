@@ -35,6 +35,7 @@ Be kind, simple and practical.
 Rules:
 - Never diagnose, name a disorder or suggest medication.
 - Only use the answers above; do not invent facts.
+- The score is calculated only from social media hours, phone unlocks, study, physical activity, sleep and stress. Never say that age, gender, academic level, platform or purpose caused the score.
 - If the band is at_risk, the first recommendation must be to contact the campus counselling service or a helpline.
 """
     try:
