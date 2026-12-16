@@ -4,14 +4,8 @@ import pandas as pd
 from src.schemas.assessment import AssessmentCreateSchema
 
 MODEL_PATH = Path(__file__).resolve().parents[2]/"ml"/"Mental_Health_Model.pkl"
-MODEL_VERSION = "1.0.0"   
+MODEL_VERSION = "1.1.0"
 
-
-TOP_COUNTRIES = {
-    "Other", "India", "USA", "Canada", "Australia", "UK", "Germany", "Mexico", "Turkey",
-    "France", "Spain", "Ireland", "Japan", "Denmark", "Switzerland", "Nepal", "Italy",
-    "Russia", "Sri Lanka", "Maldives", "Bangladesh", "Pakistan", "Poland", "South Korea", "China",
-}
 
 model = None
 
@@ -24,19 +18,8 @@ def load_model():
     print("Model Loaded Successfully!")
 
 def predict_score(data:AssessmentCreateSchema) -> float:
-    country = None 
-    if data.country in TOP_COUNTRIES:
-        country = data.country
-    else:
-        country = "Other"
-
+    # The model uses only the student's 6 habits (see the end of training/training.ipynb)
     row = pd.DataFrame([{
-        "Age":                     data.age,
-        "Gender":                  data.gender,
-        "Grouped_Countries":       country,
-        "Academic_Level":          data.academic_level,
-        "Most_Used_Platform":      data.most_used_platform,
-        "Purpose_Of_Use":          data.purpose_of_use,
         "Avg_Daily_Usage_Hours":   data.avg_daily_usage_hours,
         "Daily_Unlocks":           data.daily_unlocks,
         "Study_Hours":             data.study_hours,
