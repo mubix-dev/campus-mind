@@ -1,10 +1,8 @@
-// Small widgets used on several screens.
 import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../theme.dart';
 
-/// Colored label: "Doing well" / "Moderate" / "At risk".
 class BandChip extends StatelessWidget {
   const BandChip(this.band, {super.key});
   final String band;
@@ -26,7 +24,6 @@ class BandChip extends StatelessWidget {
   }
 }
 
-/// Profile photo, or the user's initials if there is no photo.
 class UserAvatar extends StatelessWidget {
   const UserAvatar({super.key, required this.user, this.radius = 24});
   final User? user;
@@ -47,7 +44,6 @@ class UserAvatar extends StatelessWidget {
   }
 }
 
-/// Icon inside a light teal rounded box.
 class IconBox extends StatelessWidget {
   const IconBox(this.icon, {super.key, this.size = 36});
   final IconData icon;
@@ -68,7 +64,6 @@ class IconBox extends StatelessWidget {
   }
 }
 
-/// Thin bars in a row, e.g. 2 of 3 filled (check-in steps, password strength).
 class ProgressBars extends StatelessWidget {
   const ProgressBars({super.key, required this.filled, required this.total});
   final int filled;
@@ -95,13 +90,12 @@ class ProgressBars extends StatelessWidget {
   }
 }
 
-/// Row with a title and an arrow that opens something.
 class MenuTile extends StatelessWidget {
   const MenuTile(this.title, {super.key, required this.onTap, this.icon, this.color});
   final String title;
   final VoidCallback? onTap;
   final IconData? icon;
-  final Color? color; // e.g. red for "Delete account"
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +108,6 @@ class MenuTile extends StatelessWidget {
   }
 }
 
-/// Small grey heading above a group of rows, e.g. "PREFERENCES".
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
   final String text;
@@ -136,7 +129,6 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// Full-width button that shows a spinner (and can't be pressed) while loading.
 class LoadingButton extends StatelessWidget {
   const LoadingButton({super.key, required this.label, required this.loading, required this.onPressed});
   final String label;
@@ -154,7 +146,6 @@ class LoadingButton extends StatelessWidget {
   }
 }
 
-/// Red error text above a button. Shows nothing when there is no error.
 class ErrorText extends StatelessWidget {
   const ErrorText(this.error, {super.key});
   final String? error;
@@ -172,7 +163,6 @@ class ErrorText extends StatelessWidget {
   }
 }
 
-/// Whole-page error message with a Retry button.
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, required this.onRetry});
   final String message;

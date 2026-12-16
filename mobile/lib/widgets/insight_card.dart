@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../viewmodels/assessment_viewmodel.dart';
 
-/// The AI insight for the result being viewed: loading → error → content.
 class InsightCard extends StatelessWidget {
   const InsightCard({super.key});
 

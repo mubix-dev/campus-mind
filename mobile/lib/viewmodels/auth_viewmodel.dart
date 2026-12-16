@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../services/api_service.dart';
 
-/// Everything about the logged-in user: login, register, profile, logout.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this.api);
   final ApiService api;
@@ -13,7 +12,6 @@ class AuthViewModel extends ChangeNotifier {
   bool isLoading = false;
   String? error;
 
-  /// Splash screen: true → go to Home, false → go to Login.
   Future<bool> checkSession() async {
     if (!await api.hasToken()) return false;
     try {
@@ -21,7 +19,6 @@ class AuthViewModel extends ChangeNotifier {
       notifyListeners();
       return true;
     } on DioException catch (e) {
-      // 401 = token expired. Any other error (e.g. no internet): let them in anyway.
       return e.response?.statusCode != 401;
     }
   }
@@ -66,8 +63,6 @@ class AuthViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Shows a spinner while [action] runs and saves a friendly error if it fails.
-  /// Returns true if it worked.
   Future<bool> _run(Future<void> Function() action) async {
     isLoading = true;
     error = null;

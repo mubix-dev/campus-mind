@@ -9,7 +9,6 @@ import '../viewmodels/assessment_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/trend_chart.dart';
 
-/// History tab: 30 d / 90 d / All filter, trend chart and the list of past check-ins.
 class HistoryView extends StatefulWidget {
   const HistoryView({super.key});
 
@@ -18,7 +17,7 @@ class HistoryView extends StatefulWidget {
 }
 
 class _HistoryViewState extends State<HistoryView> {
-  int? days = 30; // null = All
+  int? days = 30;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +30,6 @@ class _HistoryViewState extends State<HistoryView> {
       return ErrorView(message: vm.historyError!, onRetry: vm.loadHistory);
     }
 
-    // Only the check-ins inside the chosen time range (newest first).
     final now = DateTime.now();
     final items = [
       for (final item in vm.history)
@@ -42,7 +40,7 @@ class _HistoryViewState extends State<HistoryView> {
     return RefreshIndicator(
       onRefresh: vm.loadHistory,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96), // space for the button at the bottom
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
           Align(
             alignment: Alignment.centerRight,
@@ -75,7 +73,6 @@ class _HistoryViewState extends State<HistoryView> {
             ),
           ],
 
-          // The chart needs at least 2 points. The list is newest first, so reverse it for the chart.
           if (items.length >= 2) ...[
             TrendChart(items: items.reversed.toList(), title: 'Score over $rangeName'),
             const SizedBox(height: 20),
@@ -92,7 +89,6 @@ class _HistoryViewState extends State<HistoryView> {
   }
 }
 
-/// One past check-in: colored score box, band and date.
 class HistoryTile extends StatelessWidget {
   const HistoryTile(this.item, {super.key});
   final Assessment item;

@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/reminder_service.dart';
 
-/// App settings saved on the phone: theme (light / dark / system) and the weekly reminder.
 class SettingsViewModel extends ChangeNotifier {
   SettingsViewModel(this.reminders);
   final ReminderService reminders;
@@ -11,7 +10,6 @@ class SettingsViewModel extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   bool weeklyReminder = false;
 
-  /// Called once in main() before the app starts.
   Future<void> load() async {
     await reminders.init();
     final prefs = await SharedPreferences.getInstance();
@@ -26,10 +24,9 @@ class SettingsViewModel extends ChangeNotifier {
     themeMode = mode;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('theme_mode', mode.name); // "system" / "light" / "dark"
+    await prefs.setString('theme_mode', mode.name);
   }
 
-  /// Returns false if the user didn't allow notifications.
   Future<bool> setWeeklyReminder(bool on) async {
     if (on) {
       final allowed = await reminders.turnOn();

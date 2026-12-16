@@ -1,5 +1,3 @@
-// National Youth Helpline (HEC × UNFPA × Prime Minister's Youth Programme):
-// the details, the "call" action and the two support cards.
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,17 +8,14 @@ const helplineName = 'National Youth Helpline';
 const helplineNumber = '0800-69457';
 const helplineHours = 'Mon–Fri 8 AM – 10 PM';
 
-/// Opens the phone dialer with the number filled in (the user presses call).
 Future<void> callHelpline() => launchUrl(Uri(scheme: 'tel', path: '080069457'));
 
-/// Mon–Fri, 8 AM to 10 PM (phone's local time).
 bool helplineOpenNow() {
   final now = DateTime.now();
   final weekday = now.weekday <= DateTime.friday;
   return weekday && now.hour >= 8 && now.hour < 22;
 }
 
-/// Big card with "Open now" and a "Call 0800-69457" button.
 class HelplineCard extends StatelessWidget {
   const HelplineCard({super.key});
 
@@ -90,7 +85,6 @@ class HelplineCard extends StatelessWidget {
   }
 }
 
-/// "You don't have to handle this alone" card, for at-risk results.
 class HelpCard extends StatelessWidget {
   const HelpCard({super.key});
 

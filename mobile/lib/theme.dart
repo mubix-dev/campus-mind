@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// ALL colors of the app. Change one here and the whole app changes.
 class AppColors {
-  static const primary = Color(0xFF1E7566); // teal
+  static const primary = Color(0xFF1E7566);
   static const primaryDark = Color(0xFF0B3A32);
-  static const accent = Color(0xFFA8E6A3); // mint
+  static const accent = Color(0xFFA8E6A3);
   static const background = Color(0xFFF4F6F2);
   static const border = Color(0xFFD6DDD6);
   static const textMuted = Color(0xFF4F5F57);
@@ -15,7 +14,6 @@ class AppColors {
   static const darkBorder = Color(0xFF2E3D38);
   static const darkTextMuted = Color(0xFFA9B8B1);
 
-  // Wellbeing bands
   static const good = Color(0xFF2E7D32);
   static const moderate = Color(0xFFF9A825);
   static const atRisk = Color(0xFFC62828);
@@ -27,7 +25,6 @@ class AppColors {
   }
 }
 
-/// The app's look (light + dark). Screens only use Theme.of(context).
 class AppTheme {
   static ThemeData light = _build(dark: false);
   static ThemeData dark = _build(dark: true);

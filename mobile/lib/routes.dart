@@ -9,18 +9,15 @@ import 'views/result_view.dart';
 import 'views/settings_view.dart';
 import 'views/splash_view.dart';
 
-/// Lets code outside a screen (the ApiService on an expired token) navigate.
 final navigatorKey = GlobalKey<NavigatorState>();
 
-/// Named routes: every screen has a name.
-/// Open one with: Navigator.pushNamed(context, Routes.checkin);
 class Routes {
   static const splash = '/';
   static const login = '/login';
   static const register = '/register';
   static const home = '/home';
   static const checkin = '/checkin';
-  static const result = '/result'; // pass the check-in id as the argument
+  static const result = '/result';
   static const settings = '/settings';
   static const about = '/about';
 
@@ -28,7 +25,6 @@ class Routes {
     splash: (context) => const SplashView(),
     login: (context) => const LoginView(),
     register: (context) => const RegisterView(),
-    // optional argument: which tab to open (0 Home, 1 History, 2 Profile)
     home: (context) => HomeShell(startTab: ModalRoute.of(context)!.settings.arguments as int? ?? 0),
     checkin: (context) => const CheckInView(),
     result: (context) => ResultView(id: ModalRoute.of(context)!.settings.arguments as int),

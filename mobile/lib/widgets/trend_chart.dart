@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../models.dart';
 import '../theme.dart';
 
-/// Line chart of the scores, oldest → newest, with "▲ 1.1 overall".
 class TrendChart extends StatelessWidget {
   const TrendChart({super.key, required this.items, required this.title});
   final List<Assessment> items;
@@ -16,9 +15,8 @@ class TrendChart extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant);
     final lineColor = theme.colorScheme.primary;
-    final showDateEvery = (items.length / 4).ceil(); // at most ~4 dates on the x-axis
+    final showDateEvery = (items.length / 4).ceil();
 
-    // Change from the first to the last check-in in this range.
     final change = items.last.score - items.first.score;
     final up = change >= 0;
 
@@ -54,7 +52,6 @@ class TrendChart extends StatelessWidget {
                   titlesData: FlTitlesData(
                     topTitles: const AxisTitles(),
                     rightTitles: const AxisTitles(),
-                    // Left: 0, 5, 10
                     leftTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
@@ -63,7 +60,6 @@ class TrendChart extends StatelessWidget {
                         getTitlesWidget: (value, meta) => Text('${value.toInt()}', style: muted),
                       ),
                     ),
-                    // Bottom: dates like 15 Sep
                     bottomTitles: AxisTitles(
                       sideTitles: SideTitles(
                         showTitles: true,
@@ -87,7 +83,6 @@ class TrendChart extends StatelessWidget {
                       preventCurveOverShooting: true,
                       color: lineColor,
                       barWidth: 3,
-                      // Each dot gets its band color (green / amber / red).
                       dotData: FlDotData(
                         getDotPainter: (spot, percent, bar, index) => FlDotCirclePainter(
                           radius: 4,

@@ -24,7 +24,7 @@ class _RegisterViewState extends State<RegisterView> {
   @override
   void initState() {
     super.initState();
-    context.read<AuthViewModel>().error = null; // don't show an old error
+    context.read<AuthViewModel>().error = null;
   }
 
   @override
@@ -36,14 +36,12 @@ class _RegisterViewState extends State<RegisterView> {
     super.dispose();
   }
 
-  // The 4 checks behind the strength bars.
   bool get longEnough => passwordCtrl.text.length >= 8;
   bool get hasNumberOrSymbol => passwordCtrl.text.contains(RegExp(r'[0-9!@#$%^&*(),.?_\-]'));
   bool get hasMixedCase =>
       passwordCtrl.text.contains(RegExp('[A-Z]')) && passwordCtrl.text.contains(RegExp('[a-z]'));
   bool get veryLong => passwordCtrl.text.length >= 12;
 
-  /// How many bars to fill: one per check that passes.
   int passwordStrength() {
     var bars = 0;
     if (longEnough) bars++;
@@ -53,7 +51,6 @@ class _RegisterViewState extends State<RegisterView> {
     return bars;
   }
 
-  /// Tells the user what to add next.
   String passwordHint() {
     if (!longEnough) return 'At least 8 characters';
     if (!hasNumberOrSymbol) return 'Add a number or symbol to make it stronger';
@@ -98,7 +95,6 @@ class _RegisterViewState extends State<RegisterView> {
                 Text('Takes under a minute. We only ask for what the app needs.',
                     style: theme.textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
                 const SizedBox(height: 28),
-                // The same rules as the backend: name ≥ 4, valid email, password ≥ 8.
                 TextFormField(
                   controller: nameCtrl,
                   textCapitalization: TextCapitalization.words,
@@ -116,7 +112,7 @@ class _RegisterViewState extends State<RegisterView> {
                 TextFormField(
                   controller: passwordCtrl,
                   obscureText: hidePassword,
-                  onChanged: (_) => setState(() {}), // update the strength bars
+                  onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
                     labelText: 'Password',
                     hintText: 'At least 8 characters',
@@ -161,7 +157,7 @@ class _RegisterViewState extends State<RegisterView> {
                 LoadingButton(
                   label: 'Create account',
                   loading: auth.isLoading,
-                  onPressed: agreed ? register : null, // must tick the box first
+                  onPressed: agreed ? register : null,
                 ),
                 const SizedBox(height: 16),
                 Row(

@@ -6,7 +6,6 @@ import '../services/api_service.dart';
 import '../viewmodels/settings_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 
-/// Settings: choose the app theme (saved on the phone).
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
 

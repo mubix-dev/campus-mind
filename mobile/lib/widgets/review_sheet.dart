@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../viewmodels/checkin_viewmodel.dart';
 import 'common_widgets.dart';
 
-/// Bottom sheet at the end of the check-in: all 12 answers, "Edit" and "Get my score".
 class ReviewSheet extends StatelessWidget {
   const ReviewSheet({super.key, required this.onSubmit});
   final VoidCallback onSubmit;

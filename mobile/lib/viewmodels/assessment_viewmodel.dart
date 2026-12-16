@@ -3,24 +3,18 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../services/api_service.dart';
 
-/// The check-in history (Home + History tabs) and the one result being viewed.
 class AssessmentViewModel extends ChangeNotifier {
   AssessmentViewModel(this.api);
   final ApiService api;
 
-  // ---------------- History ----------------
-
-  List<Assessment> history = []; // newest first
-  bool historyLoaded = false; // false = still loading for the first time
+  List<Assessment> history = [];
+  bool historyLoaded = false;
   String? historyError;
 
-  /// The newest check-in WITH its AI insight (the history list has no insights).
-  /// Home shows its summary and recommendations.
   Assessment? latestDetail;
 
   Assessment? get latest => history.isEmpty ? null : history.first;
 
-  /// "+0.6 vs last" on Home. Null if there are fewer than 2 check-ins.
   double? get changeFromLast => history.length < 2 ? null : history[0].score - history[1].score;
 
   double get averageScore {
@@ -44,25 +38,22 @@ class AssessmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------- One result (score + AI insight) ----------------
-
-  int? openId; // the id of the result on the screen
-  Assessment? current; // the result itself, null while loading
+  int? openId;
+  Assessment? current;
   String? resultError;
   bool insightLoading = false;
   String? insightError;
 
-  /// Loads one result, then asks the AI for an insight if it doesn't have one yet.
   Future<void> openResult(int id) async {
     openId = id;
-    if (current?.id != id) current = null; // forget the previous result
+    if (current?.id != id) current = null;
     resultError = null;
     insightError = null;
     notifyListeners();
 
     try {
       final result = await api.getAssessment(id);
-      if (openId != id) return; // the user already opened another result
+      if (openId != id) return;
       current = result;
     } catch (e) {
       resultError = errorMessage(e);
@@ -81,7 +72,7 @@ class AssessmentViewModel extends ChangeNotifier {
     try {
       final result = await api.analyzeAssessment(id);
       if (openId == id) current = result;
-      if (latestDetail?.id == id) latestDetail = result; // Home shows the new insight too
+      if (latestDetail?.id == id) latestDetail = result;
     } catch (e) {
       insightError = errorMessage(e);
     }
@@ -89,7 +80,6 @@ class AssessmentViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Forget everything after logout, so the next user doesn't see it.
   void clear() {
     history = [];
     historyLoaded = false;

@@ -7,7 +7,6 @@ import '../models.dart';
 import '../theme.dart';
 import 'common_widgets.dart';
 
-/// Card with the round score gauge, the band and the date ("15 Oct, 12:10").
 class ScoreGaugeCard extends StatelessWidget {
   const ScoreGaugeCard(this.result, {super.key});
   final Assessment result;
@@ -52,17 +51,16 @@ class ScoreGaugeCard extends StatelessWidget {
   }
 }
 
-/// Draws the ring: a light 270° arc, then a colored arc on top that is as long as the score.
 class GaugePainter extends CustomPainter {
   GaugePainter({required this.score, required this.color});
-  final double score; // 0 to 10
+  final double score;
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     final circle = Rect.fromCircle(center: const Offset(90, 82.5), radius: 82);
-    const start = 0.75 * pi; // bottom-left
-    const fullArc = 1.5 * pi; // 270°, open at the bottom
+    const start = 0.75 * pi;
+    const fullArc = 1.5 * pi;
 
     final paint = Paint()
       ..style = PaintingStyle.stroke

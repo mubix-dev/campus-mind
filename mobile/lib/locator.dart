@@ -7,9 +7,6 @@ import 'viewmodels/auth_viewmodel.dart';
 import 'viewmodels/checkin_viewmodel.dart';
 import 'viewmodels/settings_viewmodel.dart';
 
-/// Dependency injection with get_it.
-/// Each class is created once here and handed what it needs (its dependencies),
-/// instead of creating them itself.
 final locator = GetIt.instance;
 
 void setupLocator() {

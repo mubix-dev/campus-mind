@@ -15,11 +15,9 @@ import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
 
-/// Profile tab: account, preferences (reminder, dark mode, helpline), privacy & data, logout.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
-  /// Bottom sheet: camera or gallery → upload the photo to the backend (Cloudinary).
   Future<void> changePhoto(BuildContext context) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -43,7 +41,6 @@ class ProfileView extends StatelessWidget {
     );
     if (source == null) return;
 
-    // Smaller image = faster upload and always under the 5 MB limit.
     final photo = await ImagePicker().pickImage(source: source, maxWidth: 1024, imageQuality: 85);
     if (photo == null || !context.mounted) return;
 
@@ -74,7 +71,6 @@ class ProfileView extends StatelessWidget {
     }
   }
 
-  /// Shares a CSV file of all check-ins (date, score, band).
   Future<void> exportData(BuildContext context) async {
     final user = context.read<AuthViewModel>().user!;
     final history = context.read<AssessmentViewModel>().history;
@@ -114,7 +110,6 @@ class ProfileView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        // Header: photo, name, email, member since, edit button
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),

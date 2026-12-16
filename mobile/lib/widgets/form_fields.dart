@@ -1,7 +1,5 @@
-// The question types used in the check-in form.
 import 'package:flutter/material.dart';
 
-/// Dropdown list (age, country, purpose…).
 class Dropdown extends StatelessWidget {
   const Dropdown({super.key, required this.label, required this.value, required this.items, required this.onChanged});
   final String label;
@@ -21,7 +19,6 @@ class Dropdown extends StatelessWidget {
   }
 }
 
-/// Row of joined buttons where one can be chosen (gender, stress level).
 class ButtonChoice extends StatelessWidget {
   const ButtonChoice({
     super.key,
@@ -32,7 +29,7 @@ class ButtonChoice extends StatelessWidget {
   });
   final String label;
   final List<String> options;
-  final String? selected; // null until the user picks one
+  final String? selected;
   final ValueChanged<String?> onChanged;
 
   @override
@@ -57,7 +54,6 @@ class ButtonChoice extends StatelessWidget {
   }
 }
 
-/// Pill-shaped chips where one can be chosen (the most used app).
 class ChipChoice extends StatelessWidget {
   const ChipChoice({
     super.key,
@@ -103,7 +99,6 @@ class ChipChoice extends StatelessWidget {
   }
 }
 
-/// Slider in a card: label and value on top, min / middle / max below, optional tip.
 class SliderField extends StatelessWidget {
   const SliderField({
     super.key,
@@ -120,12 +115,11 @@ class SliderField extends StatelessWidget {
   final double value;
   final double min;
   final double max;
-  final double step; // how much one move of the slider changes the value
-  final String unit; // e.g. ' h'
+  final double step;
+  final String unit;
   final String? tip;
   final ValueChanged<double> onChanged;
 
-  /// "5.5" for half-hour sliders, "120" for whole numbers.
   String format(double number) => number.toStringAsFixed(step < 1 ? 1 : 0);
 
   @override

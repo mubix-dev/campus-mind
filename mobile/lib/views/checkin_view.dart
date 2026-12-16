@@ -10,7 +10,6 @@ import '../widgets/dialogs.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/review_sheet.dart';
 
-/// The check-in form in 3 steps. The last step opens the "Review answers" sheet.
 class CheckInView extends StatefulWidget {
   const CheckInView({super.key});
 
@@ -19,7 +18,7 @@ class CheckInView extends StatefulWidget {
 }
 
 class _CheckInViewState extends State<CheckInView> {
-  int step = 0; // 0, 1 or 2
+  int step = 0;
 
   static const titles = ['About you', 'Phone & social media', 'Study, sleep & stress'];
   static const subtitles = [
@@ -28,8 +27,6 @@ class _CheckInViewState extends State<CheckInView> {
     'Your daily habits and how you feel.',
   ];
   static const nextLabels = ['Next: phone & social', 'Next: study & sleep', 'Review answers'];
-
-  // ---------------- Buttons ----------------
 
   void next() {
     if (step == 0 && context.read<CheckInViewModel>().gender == null) {
@@ -49,7 +46,6 @@ class _CheckInViewState extends State<CheckInView> {
     }
   }
 
-  /// Check the form, then open the "Review answers" sheet.
   void openReview() {
     final vm = context.read<CheckInViewModel>();
     final problem = vm.validate();
@@ -57,7 +53,7 @@ class _CheckInViewState extends State<CheckInView> {
       showMessage(context, problem);
       return;
     }
-    vm.error = null; // don't show an old error
+    vm.error = null;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -65,26 +61,22 @@ class _CheckInViewState extends State<CheckInView> {
     );
   }
 
-  /// Send the answers, then show the result.
   Future<void> submit() async {
     final assessments = context.read<AssessmentViewModel>();
     final navigator = Navigator.of(context);
 
     final result = await context.read<CheckInViewModel>().submit();
-    if (result == null) return; // it failed: the sheet shows the error
+    if (result == null) return;
 
-    assessments.current = result; // the Result screen shows it straight away
-    assessments.loadHistory(); // refresh Home and History
+    assessments.current = result;
+    assessments.loadHistory();
 
-    // Open the result and close the sheet and this form, so "Done" goes back to Home.
     navigator.pushNamedAndRemoveUntil(
       Routes.result,
       ModalRoute.withName(Routes.home),
       arguments: result.id,
     );
   }
-
-  // ---------------- The questions of each step ----------------
 
   List<Widget> aboutYou(CheckInViewModel vm) {
     return [
@@ -180,8 +172,6 @@ class _CheckInViewState extends State<CheckInView> {
     ];
   }
 
-  // ---------------- The screen ----------------
-
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CheckInViewModel>();
@@ -196,7 +186,6 @@ class _CheckInViewState extends State<CheckInView> {
       questions = habits(vm);
     }
 
-    // The phone's back gesture goes one step back instead of leaving the form.
     return PopScope(
       canPop: step == 0,
       onPopInvokedWithResult: (didPop, result) {
@@ -220,7 +209,7 @@ class _CheckInViewState extends State<CheckInView> {
           ),
         ),
         body: ListView(
-          key: ValueKey(step), // every step starts scrolled to the top
+          key: ValueKey(step),
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
           children: [
             Text(titles[step], style: theme.textTheme.headlineSmall),

@@ -11,11 +11,10 @@ import 'viewmodels/settings_viewmodel.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  setupLocator(); // dependency injection
-  await locator<SettingsViewModel>().load(); // saved theme + reminder setting
+  setupLocator();
+  await locator<SettingsViewModel>().load();
 
   runApp(
-    // State management: every screen can read these ViewModels with context.watch / context.read.
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: locator<AuthViewModel>()),

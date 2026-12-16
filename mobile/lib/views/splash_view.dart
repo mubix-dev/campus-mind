@@ -16,7 +16,7 @@ class SplashView extends StatefulWidget {
 }
 
 class _SplashViewState extends State<SplashView> {
-  int activeDot = 0; // the 3 loading dots light up one after another
+  int activeDot = 0;
   late final Timer dotTimer;
 
   @override
@@ -35,7 +35,6 @@ class _SplashViewState extends State<SplashView> {
   }
 
   Future<void> _checkSession() async {
-    // Start checking the saved login, and show the logo for at least 1.5 seconds.
     final check = context.read<AuthViewModel>().checkSession();
     await Future.delayed(const Duration(milliseconds: 1500));
     final loggedIn = await check;

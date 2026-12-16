@@ -12,8 +12,6 @@ import '../widgets/helpline.dart';
 import '../widgets/insight_card.dart';
 import '../widgets/score_gauge.dart';
 
-/// Shows one check-in: score gauge, helpline, AI insight and the answers.
-/// Opened with: Navigator.pushNamed(context, Routes.result, arguments: id)
 class ResultView extends StatefulWidget {
   const ResultView({super.key, required this.id});
   final int id;
@@ -27,11 +25,9 @@ class _ResultViewState extends State<ResultView> {
   void initState() {
     super.initState();
     final vm = context.read<AssessmentViewModel>();
-    // Load after the first frame (we can't notify listeners while building).
     WidgetsBinding.instance.addPostFrameCallback((_) => vm.openResult(widget.id));
   }
 
-  /// Opens the phone's share menu (WhatsApp, email…) with a short text.
   void share(Assessment result) {
     final date = DateFormat('d MMM y').format(result.createdAt);
     SharePlus.instance.share(ShareParams(
@@ -48,7 +44,6 @@ class _ResultViewState extends State<ResultView> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AssessmentViewModel>();
-    // Ignore a result that was opened before this one.
     final result = vm.current?.id == widget.id ? vm.current : null;
     final theme = Theme.of(context);
 
@@ -73,7 +68,6 @@ class _ResultViewState extends State<ResultView> {
               children: [
                 ScoreGaugeCard(result),
                 const SizedBox(height: 16),
-                // "This is a self-assessment…" note
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -106,7 +100,6 @@ class _ResultViewState extends State<ResultView> {
                 AnswersCard(result),
               ],
             ),
-      // "See history" / "Done"
       bottomNavigationBar: result == null
           ? null
           : SafeArea(
@@ -116,7 +109,6 @@ class _ResultViewState extends State<ResultView> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        // Open the main screen on the History tab (1).
                         onPressed: () =>
                             Navigator.pushNamedAndRemoveUntil(context, Routes.home, (route) => false, arguments: 1),
                         child: const Text('See history'),
@@ -134,7 +126,6 @@ class _ResultViewState extends State<ResultView> {
   }
 }
 
-/// Grid with the main answers of this check-in (sleep, social media, …).
 class AnswersCard extends StatelessWidget {
   const AnswersCard(this.result, {super.key});
   final Assessment result;
@@ -143,7 +134,6 @@ class AnswersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // One small tile per answer.
     Widget tile(IconData icon, String label, String value) {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -156,7 +146,6 @@ class AnswersCard extends StatelessWidget {
       );
     }
 
-    // Only show the answers the backend sent back.
     final tiles = [
       if (result.sleepHours != null) tile(Icons.bedtime_outlined, 'Sleep', '${result.sleepHours} h'),
       if (result.usageHours != null) tile(Icons.smartphone_outlined, 'Social media', '${result.usageHours} h'),

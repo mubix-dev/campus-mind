@@ -8,12 +8,9 @@ import 'history_view.dart';
 import 'home_view.dart';
 import 'profile_view.dart';
 
-/// The main screen after login, with 3 tabs: Home, History, Profile.
-/// Phones get a bottom navigation bar; wide screens (tablet / landscape)
-/// get a navigation rail on the side. Both have the drawer.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, this.startTab = 0});
-  final int startTab; // e.g. 1 opens straight on History
+  final int startTab;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -25,7 +22,6 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    // Load the check-ins once the screen is on screen.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AssessmentViewModel>().loadHistory();
     });
@@ -49,7 +45,6 @@ class _HomeShellState extends State<HomeShell> {
       appBar: AppBar(title: Text(titles[tab])),
       drawer: AppDrawer(selectedTab: tab, onSelectTab: selectTab),
 
-      // Wide screen: navigation rail + page side by side. Phone: just the page.
       body: isWide
           ? Row(
               children: [

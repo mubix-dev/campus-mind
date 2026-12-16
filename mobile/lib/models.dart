@@ -1,7 +1,5 @@
-// Data classes that turn the backend's JSON into Dart objects.
-
 const appVersion = '1.0';
-const modelVersion = '1.1.0'; // same as MODEL_VERSION in backend/src/services/predictor.py
+const modelVersion = '1.1.0';
 
 class User {
   final int id;
@@ -19,7 +17,6 @@ class User {
 
   String get firstName => name.split(' ').first;
 
-  /// "Mehak Anwar" → "MA"
   String get initials {
     final parts = name.trim().split(' ');
     if (parts.length == 1) return parts[0][0].toUpperCase();
@@ -38,12 +35,10 @@ class Insight {
         recommendations = List<String>.from(json['recommendations'] ?? []);
 }
 
-/// One check-in. The history list only sends id, score, band and date,
-/// so the answer fields are null there and filled when one check-in is opened.
 class Assessment {
   final int id;
   final double score;
-  final String band; // good | moderate | at_risk
+  final String band;
   final DateTime createdAt;
   final Insight? insight;
 
@@ -56,7 +51,7 @@ class Assessment {
 
   Assessment.fromJson(Map<String, dynamic> json)
       : id = json['id'],
-        score = (json['score'] as num).toDouble(), // JSON may send 7 instead of 7.0
+        score = (json['score'] as num).toDouble(),
         band = json['band'],
         createdAt = DateTime.parse(json['created_at']).toLocal(),
         insight = json['insight'] == null ? null : Insight.fromJson(json['insight']),
@@ -85,8 +80,6 @@ String bandDescription(String band) {
       'Please consider talking to someone you trust or your campus counselling service.';
 }
 
-/// Allowed check-in answers. Must match the backend EXACTLY (case-sensitive),
-/// see backend/src/schemas/assessment.py, otherwise the API returns 422.
 class CheckInOptions {
   static const genders = ['Male', 'Female'];
   static const academicLevels = ['High School', 'Undergraduate', 'Graduate'];
@@ -105,7 +98,6 @@ class CheckInOptions {
   static final ages = [for (var age = 16; age <= 30; age++) '$age'];
 }
 
-/// "today", "yesterday", "3 days ago", "2 weeks ago"…
 String timeAgo(DateTime date) {
   final now = DateTime.now();
   final days = DateTime(now.year, now.month, now.day).difference(DateTime(date.year, date.month, date.day)).inDays;

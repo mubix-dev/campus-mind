@@ -6,7 +6,6 @@ import '../viewmodels/auth_viewmodel.dart';
 import 'common_widgets.dart';
 import 'dialogs.dart';
 
-/// Navigation drawer (slides in from the left).
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key, required this.selectedTab, required this.onSelectTab});
 
@@ -18,13 +17,11 @@ class AppDrawer extends StatelessWidget {
     final user = context.watch<AuthViewModel>().user;
     final theme = Theme.of(context);
 
-    // Close the drawer, then open a screen.
     void open(String route) {
       Navigator.pop(context);
       Navigator.pushNamed(context, route);
     }
 
-    // One row below the tabs.
     Widget link(IconData icon, String title, VoidCallback onTap) {
       return ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 28),
@@ -41,7 +38,6 @@ class AppDrawer extends StatelessWidget {
         onSelectTab(index);
       },
       children: [
-        // Header: photo, name, email
         Padding(
           padding: const EdgeInsets.fromLTRB(28, 24, 16, 16),
           child: Column(
@@ -55,17 +51,15 @@ class AppDrawer extends StatelessWidget {
           ),
         ),
         const Divider(indent: 28, endIndent: 28),
-        // The 3 tabs
         const NavigationDrawerDestination(icon: Icon(Icons.home_outlined), label: Text('Home')),
         const NavigationDrawerDestination(icon: Icon(Icons.trending_up), label: Text('History')),
         const NavigationDrawerDestination(icon: Icon(Icons.person_outline), label: Text('Profile')),
         const Divider(indent: 28, endIndent: 28),
-        // Other screens
         link(Icons.add_task, 'New check-in', () => open(Routes.checkin)),
         link(Icons.settings_outlined, 'Settings', () => open(Routes.settings)),
         link(Icons.help_outline, 'About & help', () => open(Routes.about)),
         const Divider(indent: 28, endIndent: 28),
-        link(Icons.logout, 'Log out', () => confirmLogout(context)), // the drawer stays open behind the dialog
+        link(Icons.logout, 'Log out', () => confirmLogout(context)),
       ],
     );
   }

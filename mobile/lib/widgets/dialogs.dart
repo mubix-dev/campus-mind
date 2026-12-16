@@ -1,4 +1,3 @@
-// Everything that pops up: messages, yes/no dialogs and the information sheets.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,18 +8,16 @@ import '../viewmodels/assessment_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import 'common_widgets.dart';
 
-/// Short message at the bottom of the screen.
 void showMessage(BuildContext context, String text) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 }
 
-/// Yes / no dialog. Returns true if the user confirmed.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmText,
-  bool danger = false, // true = red button
+  bool danger = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -37,10 +34,9 @@ Future<bool> showConfirmDialog(
       ],
     ),
   );
-  return confirmed ?? false; // null = the user tapped outside the dialog
+  return confirmed ?? false;
 }
 
-/// Asks "Log out?", then logs out and opens the Login screen. Used by the drawer and Profile.
 Future<void> confirmLogout(BuildContext context) async {
   final yes = await showConfirmDialog(
     context,
@@ -56,11 +52,10 @@ Future<void> confirmLogout(BuildContext context) async {
   Navigator.pushNamedAndRemoveUntil(context, Routes.login, (route) => false);
 }
 
-/// Bottom sheet with a title and some content. The two sheets below use it.
 void showInfoSheet(BuildContext context, String title, List<Widget> children) {
   showModalBottomSheet(
     context: context,
-    isScrollControlled: true, // lets the sheet grow as tall as its content
+    isScrollControlled: true,
     builder: (context) => SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
@@ -76,7 +71,6 @@ void showInfoSheet(BuildContext context, String title, List<Widget> children) {
   );
 }
 
-/// Bottom sheet: "What does my score mean?"
 void showBandInfoSheet(BuildContext context) {
   final theme = Theme.of(context);
   final muted = theme.colorScheme.onSurfaceVariant;
@@ -103,7 +97,6 @@ void showBandInfoSheet(BuildContext context) {
   ]);
 }
 
-/// Bottom sheet: privacy policy in plain words.
 void showPrivacySheet(BuildContext context) {
   const points = {
     'What we store': 'Your name, email, password (stored hashed, so nobody can read it), optional profile photo, '

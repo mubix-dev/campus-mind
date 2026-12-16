@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
 
-/// About & help: what the app does, how the score works, privacy.
 class AboutView extends StatelessWidget {
   const AboutView({super.key});
 
@@ -63,7 +62,6 @@ class AboutView extends StatelessWidget {
   }
 }
 
-/// A card with an icon, a title and a paragraph.
 class InfoCard extends StatelessWidget {
   const InfoCard({super.key, required this.icon, required this.title, required this.text});
   final IconData icon;

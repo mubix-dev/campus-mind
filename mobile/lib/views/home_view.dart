@@ -10,10 +10,9 @@ import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
 
-/// Home tab: greeting, last check-in, "Start a new check-in", recommendations.
 class HomeView extends StatelessWidget {
   const HomeView({super.key, required this.onSelectTab});
-  final ValueChanged<int> onSelectTab; // 1 = History, 2 = Profile
+  final ValueChanged<int> onSelectTab;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +27,6 @@ class HomeView extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          // "Wednesday, 15 Oct" / "Hi, Ayesha" + avatar
           Row(
             children: [
               Expanded(
@@ -46,7 +44,6 @@ class HomeView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // Last check-in (or loading / error / welcome)
           if (!vm.historyLoaded)
             const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
           else if (vm.historyError != null && vm.history.isEmpty)
@@ -97,16 +94,15 @@ class HomeView extends StatelessWidget {
   }
 }
 
-/// "Last check-in · 3 days ago", big score, "+0.6 vs last", bar and the insight summary.
 class LastCheckInCard extends StatelessWidget {
   const LastCheckInCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AssessmentViewModel>();
-    final latest = vm.latest!; // Home only shows this card when there is a check-in
-    final change = vm.changeFromLast; // null for the first check-in
-    final summary = vm.latestDetail?.insight?.summary; // null until the AI wrote it
+    final latest = vm.latest!;
+    final change = vm.changeFromLast;
+    final summary = vm.latestDetail?.insight?.summary;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final color = AppColors.band(latest.band);
@@ -170,7 +166,6 @@ class LastCheckInCard extends StatelessWidget {
   }
 }
 
-/// Big teal "Start a new check-in →" card.
 class StartCheckInCard extends StatelessWidget {
   const StartCheckInCard({super.key});
 
@@ -212,12 +207,10 @@ class StartCheckInCard extends StatelessWidget {
   }
 }
 
-/// One tip from the latest AI insight, with a matching icon.
 class RecommendationTile extends StatelessWidget {
   const RecommendationTile(this.tip, {super.key});
   final String tip;
 
-  /// Pick an icon from the words in the tip.
   IconData iconFor(String text) {
     final t = text.toLowerCase();
     if (t.contains('sleep') || t.contains('bed')) return Icons.bedtime_outlined;

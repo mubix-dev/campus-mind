@@ -22,7 +22,7 @@ class _LoginViewState extends State<LoginView> {
   @override
   void initState() {
     super.initState();
-    context.read<AuthViewModel>().error = null; // don't show an old error
+    context.read<AuthViewModel>().error = null;
   }
 
   @override
