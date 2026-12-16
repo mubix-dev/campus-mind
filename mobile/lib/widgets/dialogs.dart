@@ -84,7 +84,8 @@ void showBandInfoSheet(BuildContext context) {
   showInfoSheet(context, 'What does my score mean?', [
     const SizedBox(height: 8),
     Text(
-      'Your 12 answers go to a machine-learning model trained on student survey data. '
+      'A machine-learning model trained on student survey data looks at your social media hours, '
+      'phone unlocks, study, physical activity, sleep and stress. '
       'It predicts a wellbeing score from 1 to 10, which falls in one of three bands:',
       style: theme.textTheme.bodyMedium?.copyWith(color: muted),
     ),
