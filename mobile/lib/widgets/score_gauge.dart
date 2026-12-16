@@ -7,7 +7,7 @@ import '../models.dart';
 import '../theme.dart';
 import 'common_widgets.dart';
 
-/// Card with the round score gauge, the band and "Model v1.0.0 · 15 Oct, 12:10".
+/// Card with the round score gauge, the band and the date ("15 Oct, 12:10").
 class ScoreGaugeCard extends StatelessWidget {
   const ScoreGaugeCard(this.result, {super.key});
   final Assessment result;
@@ -42,7 +42,7 @@ class ScoreGaugeCard extends StatelessWidget {
             BandChip(result.band),
             const SizedBox(height: 10),
             Text(
-              'Model v$modelVersion · ${DateFormat('d MMM, HH:mm').format(result.createdAt)}',
+              DateFormat('d MMM, HH:mm').format(result.createdAt),
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ],
