@@ -64,7 +64,7 @@ class _LoginViewState extends State<LoginView> {
                 TextFormField(
                   controller: emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'University email', hintText: 'you@uni.edu.pk'),
+                  decoration: const InputDecoration(labelText: 'Email', hintText: 'you@email.com'),
                   validator: (value) => value!.contains('@') ? null : 'Enter a valid email',
                 ),
                 const SizedBox(height: 16),

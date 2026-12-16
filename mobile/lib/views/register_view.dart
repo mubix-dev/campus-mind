@@ -102,14 +102,14 @@ class _RegisterViewState extends State<RegisterView> {
                 TextFormField(
                   controller: nameCtrl,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Full name', hintText: 'Mehak Anwar'),
+                  decoration: const InputDecoration(labelText: 'Full name', hintText: 'Mubeen Khan'),
                   validator: (value) => value!.trim().length < 4 ? 'Name must be at least 4 characters' : null,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: emailCtrl,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'University email', hintText: 'you@uni.edu.pk'),
+                  decoration: const InputDecoration(labelText: 'Email', hintText: 'you@email.com'),
                   validator: (value) => value!.contains('@') ? null : 'Enter a valid email',
                 ),
                 const SizedBox(height: 16),
