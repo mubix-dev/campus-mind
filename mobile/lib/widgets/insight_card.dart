@@ -19,7 +19,7 @@ class InsightCard extends StatelessWidget {
         children: [
           SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
           SizedBox(width: 14),
-          Expanded(child: Text('Writing your personal insight… this can take up to 20 seconds.')),
+          Expanded(child: Text('Writing your personal insight… this can take up to a minute.')),
         ],
       );
     } else if (insight == null) {
