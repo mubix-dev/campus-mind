@@ -1,24 +1,47 @@
-import 'package:campus_mind/screens/login_screen.dart';
-import 'package:campus_mind/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'locator.dart';
+import 'routes.dart';
+import 'theme.dart';
+import 'viewmodels/assessment_viewmodel.dart';
+import 'viewmodels/auth_viewmodel.dart';
+import 'viewmodels/checkin_viewmodel.dart';
+import 'viewmodels/settings_viewmodel.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  setupLocator(); // dependency injection
+  await locator<SettingsViewModel>().load(); // saved theme + reminder setting
+
+  runApp(
+    // State management: every screen can read these ViewModels with context.watch / context.read.
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: locator<AuthViewModel>()),
+        ChangeNotifierProvider.value(value: locator<AssessmentViewModel>()),
+        ChangeNotifierProvider.value(value: locator<CheckInViewModel>()),
+        ChangeNotifierProvider.value(value: locator<SettingsViewModel>()),
+      ],
+      child: const CampusMindApp(),
+    ),
+  );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CampusMindApp extends StatelessWidget {
+  const CampusMindApp({super.key});
+
   @override
   Widget build(BuildContext context) {
-    const teal = Color(0xFF1E7566);
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'CampusMind',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: teal),
-        scaffoldBackgroundColor: const Color(0xFFF4F6F2),
-      ),
-      home: SplashScreen()
+      debugShowCheckedModeBanner: false,
+      navigatorKey: navigatorKey,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: context.watch<SettingsViewModel>().themeMode,
+      initialRoute: Routes.splash,
+      routes: Routes.all,
     );
   }
 }
