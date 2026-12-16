@@ -33,7 +33,9 @@ class AboutView extends StatelessWidget {
           const InfoCard(
             icon: Icons.insights_outlined,
             title: 'How your score works',
-            text: 'A machine-learning model trained on student survey data predicts a score from 1 to 10. '
+            text: 'A machine-learning model trained on student survey data predicts a score from 1 to 10 '
+                'from your social media hours, phone unlocks, study, physical activity, sleep and stress. '
+                'Your other answers do not change the score. '
                 'An AI assistant then explains the main factors and suggests small changes.',
           ),
           const InfoCard(
