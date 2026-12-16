@@ -1,0 +1,12 @@
+# Secrets: never put these in the image (set them on Render instead)
+.env
+.env.*
+
+# Created inside the image, so don't copy the laptop's version
+.venv
+**/__pycache__
+
+# Not needed to run the server
+docker-compose.yml
+Dockerfile
+.dockerignore
