@@ -1,7 +1,7 @@
 // Data classes that turn the backend's JSON into Dart objects.
 
 const appVersion = '1.0';
-const modelVersion = '1.0.0'; // same as MODEL_VERSION in backend/src/services/predictor.py
+const modelVersion = '1.1.0'; // same as MODEL_VERSION in backend/src/services/predictor.py
 
 class User {
   final int id;
