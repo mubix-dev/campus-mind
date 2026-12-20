@@ -35,7 +35,7 @@ class _LoginViewState extends State<LoginView> {
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
     final ok = await context.read<AuthViewModel>().login(emailCtrl.text, passwordCtrl.text);
-    if (ok && mounted) Navigator.pushNamedAndRemoveUntil(context, Routes.home, (route) => false);
+    if (ok && mounted) Navigator.pushNamedAndRemoveUntil(context, Routes.afterLogin(context), (route) => false);
   }
 
   @override

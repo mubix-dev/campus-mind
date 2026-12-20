@@ -29,7 +29,7 @@ class PhoneDay {
     for (final time in apps.values) {
       minutes += time.inMinutes;
     }
-    return minutes / 60;
+    return (minutes / 6).round() / 10;
   }
 }
 

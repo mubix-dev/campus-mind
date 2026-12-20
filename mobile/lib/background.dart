@@ -1,12 +1,18 @@
 import 'dart:ui';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'models.dart';
+import 'services/api_service.dart';
+import 'services/daily_check_service.dart';
 import 'services/phone_data_service.dart';
 import 'services/reminder_service.dart';
+
+const answeredJob = 'daily_check';
+const estimateJob = 'daily_estimate';
 
 @pragma('vm:entry-point')
 Future<void> onNotificationAnswer(NotificationResponse response) async {
@@ -23,24 +29,41 @@ Future<void> onNotificationAnswer(NotificationResponse response) async {
 
   if (index < dailyQuestions.length - 1) return reminders.ask(dailyQuestions[index + 1]);
 
-  await reminders.showMessage('Calculating…', 'Reading your day from the phone.');
-  await Workmanager()
-      .registerOneOffTask('daily_check', 'daily_check', existingWorkPolicy: ExistingWorkPolicy.replace);
+  await reminders.showMessage('Calculating your score…', 'It appears here in a moment. This needs internet.');
+  await Workmanager().registerOneOffTask(
+    answeredJob,
+    answeredJob,
+    constraints: Constraints(networkType: NetworkType.connected),
+    existingWorkPolicy: ExistingWorkPolicy.replace,
+  );
 }
 
 @pragma('vm:entry-point')
 void runBackgroundJob() {
-  Workmanager().executeTask((task, data) async {
+  Workmanager().executeTask((job, data) async {
     DartPluginRegistrant.ensureInitialized();
-    final prefs = SharedPreferencesAsync();
-    final now = DateTime.now();
-    final day = await PhoneDataService().read(now.subtract(const Duration(hours: 24)), now);
+    final api = ApiService();
+    final reminders = ReminderService();
+    final dailyCheck = DailyCheckService(api, PhoneDataService());
 
-    var text = 'Social ${day.socialHours?.toStringAsFixed(1) ?? '?'} h · Unlocks ${day.unlocks ?? '?'}';
-    for (final question in dailyQuestions) {
-      text += ' · ${question.id} ${await prefs.getString(question.id)}';
+    final estimated = job == estimateJob;
+    final end = await dailyCheck.lastCheckTime();
+    if (estimated && await dailyCheck.isDone(end)) return true;
+
+    try {
+      final log = await dailyCheck.send(end, estimated: estimated);
+      if (log != null) {
+        final logs = await api.getDailyLogs();
+        await reminders.showScore(log, logs.length < 2 ? null : logs[0].score - logs[1].score);
+      } else if (!estimated) {
+        await reminders.showMessage('One more step', 'Open CampusMind to finish your daily check.');
+      }
+      return true;
+    } on DioException catch (e) {
+      final serverIsDown = (e.response?.statusCode ?? 500) >= 500;
+      if (serverIsDown) return false;
+      await reminders.showMessage("Couldn't get your score", 'Open CampusMind and log in again.');
+      return true;
     }
-    await ReminderService().showMessage('Your last 24 hours', text);
-    return true;
   });
 }

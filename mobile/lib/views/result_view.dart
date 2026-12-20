@@ -5,51 +5,35 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models.dart';
 import '../routes.dart';
-import '../viewmodels/assessment_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
-import '../widgets/insight_card.dart';
+import '../widgets/habits_card.dart';
 import '../widgets/score_gauge.dart';
 
-class ResultView extends StatefulWidget {
+class ResultView extends StatelessWidget {
   const ResultView({super.key, required this.id});
   final int id;
 
-  @override
-  State<ResultView> createState() => _ResultViewState();
-}
-
-class _ResultViewState extends State<ResultView> {
-  @override
-  void initState() {
-    super.initState();
-    final vm = context.read<AssessmentViewModel>();
-    WidgetsBinding.instance.addPostFrameCallback((_) => vm.openResult(widget.id));
-  }
-
-  void share(Assessment result) {
-    final date = DateFormat('d MMM y').format(result.createdAt);
+  void share(DailyLog log) {
+    final date = DateFormat('d MMM y').format(log.date);
     SharePlus.instance.share(ShareParams(
       text: 'My CampusMind wellbeing score on $date: '
-          '${result.score.toStringAsFixed(1)}/10 (${bandLabel(result.band)}).',
+          '${log.score.toStringAsFixed(1)}/10 (${bandLabel(log.band)}).',
     ));
-  }
-
-  Widget loadingOrError(AssessmentViewModel vm) {
-    if (vm.resultError == null) return const Center(child: CircularProgressIndicator());
-    return ErrorView(message: vm.resultError!, onRetry: () => vm.openResult(widget.id));
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<AssessmentViewModel>();
-    final result = vm.current?.id == widget.id ? vm.current : null;
+    final daily = context.watch<DailyViewModel>();
+    final matches = daily.logs.where((log) => log.id == id);
+    final log = matches.isEmpty ? null : matches.first;
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your result'),
+        title: const Text('Your day'),
         centerTitle: true,
         actions: [
           IconButton(
@@ -57,16 +41,18 @@ class _ResultViewState extends State<ResultView> {
             icon: const Icon(Icons.info_outline),
             onPressed: () => showBandInfoSheet(context),
           ),
-          if (result != null)
-            IconButton(tooltip: 'Share', icon: const Icon(Icons.ios_share), onPressed: () => share(result)),
+          if (log != null)
+            IconButton(tooltip: 'Share', icon: const Icon(Icons.ios_share), onPressed: () => share(log)),
         ],
       ),
-      body: result == null
-          ? loadingOrError(vm)
+      body: log == null
+          ? ErrorView(message: "Couldn't load this day.", onRetry: daily.load)
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                ScoreGaugeCard(result),
+                ScoreGaugeCard(log),
+                const SizedBox(height: 16),
+                HabitsCard(log),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(14),
@@ -91,16 +77,13 @@ class _ResultViewState extends State<ResultView> {
                 const SizedBox(height: 16),
                 const HelplineCard(),
                 const SizedBox(height: 16),
-                if (result.band == 'at_risk') ...[
+                if (log.band == 'at_risk') ...[
                   const HelpCard(),
                   const SizedBox(height: 16),
                 ],
-                const InsightCard(),
-                const SizedBox(height: 16),
-                AnswersCard(result),
               ],
             ),
-      bottomNavigationBar: result == null
+      bottomNavigationBar: log == null
           ? null
           : SafeArea(
               child: Padding(
@@ -122,60 +105,6 @@ class _ResultViewState extends State<ResultView> {
                 ),
               ),
             ),
-    );
-  }
-}
-
-class AnswersCard extends StatelessWidget {
-  const AnswersCard(this.result, {super.key});
-  final Assessment result;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    Widget tile(IconData icon, String label, String value) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: theme.colorScheme.primary),
-          const SizedBox(height: 6),
-          Text(value, style: theme.textTheme.titleMedium),
-          Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        ],
-      );
-    }
-
-    final tiles = [
-      if (result.sleepHours != null) tile(Icons.bedtime_outlined, 'Sleep', '${result.sleepHours} h'),
-      if (result.usageHours != null) tile(Icons.smartphone_outlined, 'Social media', '${result.usageHours} h'),
-      if (result.dailyUnlocks != null) tile(Icons.lock_open_outlined, 'Unlocks', '${result.dailyUnlocks}'),
-      if (result.studyHours != null) tile(Icons.menu_book_outlined, 'Study', '${result.studyHours} h'),
-      if (result.activityHours != null) tile(Icons.directions_run, 'Activity', '${result.activityHours} h'),
-      if (result.stressLevel != null) tile(Icons.mood_outlined, 'Stress', result.stressLevel!),
-    ];
-    if (tiles.isEmpty) return const SizedBox.shrink();
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Your answers', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.1,
-              children: tiles,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

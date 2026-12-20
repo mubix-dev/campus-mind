@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models.dart';
+
 class Dropdown extends StatelessWidget {
   const Dropdown({super.key, required this.label, required this.value, required this.items, required this.onChanged});
   final String label;
@@ -48,51 +50,6 @@ class ButtonChoice extends StatelessWidget {
             showSelectedIcon: false,
             onSelectionChanged: (set) => onChanged(set.isEmpty ? null : set.first),
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class ChipChoice extends StatelessWidget {
-  const ChipChoice({
-    super.key,
-    required this.label,
-    required this.options,
-    required this.selected,
-    required this.onChanged,
-  });
-  final String label;
-  final List<String> options;
-  final String selected;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final option in options)
-              ChoiceChip(
-                label: Text(option),
-                selected: option == selected,
-                showCheckmark: false,
-                selectedColor: colors.primary,
-                labelStyle: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: option == selected ? colors.onPrimary : colors.onSurface,
-                ),
-                shape: const StadiumBorder(),
-                onSelected: (_) => onChanged(option),
-              ),
-          ],
         ),
       ],
     );
@@ -163,6 +120,49 @@ class SliderField extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class PersonalDetailsFields extends StatelessWidget {
+  const PersonalDetailsFields({super.key, required this.details, required this.onChanged});
+  final PersonalDetails details;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Dropdown(
+          label: 'Age',
+          value: '${details.age}',
+          items: CheckInOptions.ages,
+          onChanged: (value) {
+            details.age = int.parse(value);
+            onChanged();
+          },
+        ),
+        const SizedBox(height: 18),
+        ButtonChoice(
+          label: 'Gender',
+          options: CheckInOptions.genders,
+          selected: details.gender,
+          onChanged: (value) {
+            details.gender = value;
+            onChanged();
+          },
+        ),
+        const SizedBox(height: 18),
+        Dropdown(
+          label: 'Country',
+          value: details.country,
+          items: CheckInOptions.countries,
+          onChanged: (value) {
+            details.country = value;
+            onChanged();
+          },
+        ),
+      ],
     );
   }
 }

@@ -5,10 +5,12 @@ import 'package:provider/provider.dart';
 import '../models.dart';
 import '../routes.dart';
 import '../theme.dart';
-import '../viewmodels/assessment_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
+import '../viewmodels/settings_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/habits_card.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key, required this.onSelectTab});
@@ -17,13 +19,12 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthViewModel>().user;
-    final vm = context.watch<AssessmentViewModel>();
+    final vm = context.watch<DailyViewModel>();
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
-    final recommendations = vm.latestDetail?.insight?.recommendations ?? [];
 
     return RefreshIndicator(
-      onRefresh: vm.loadHistory,
+      onRefresh: vm.load,
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -44,31 +45,32 @@ class HomeView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          if (!vm.historyLoaded)
+          if (!vm.loaded)
             const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
-          else if (vm.historyError != null && vm.history.isEmpty)
-            ErrorView(message: vm.historyError!, onRetry: vm.loadHistory)
-          else if (vm.history.isEmpty)
+          else if (vm.error != null && vm.logs.isEmpty)
+            ErrorView(message: vm.error!, onRetry: vm.load)
+          else if (vm.logs.isEmpty)
             const WelcomeCard()
           else
-            const LastCheckInCard(),
+            const LatestDayCard(),
           const SizedBox(height: 16),
 
-          const StartCheckInCard(),
-
-          if (recommendations.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Text('Your recommendations', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 10),
-            for (final tip in recommendations) RecommendationTile(tip),
+          if (!vm.usageAccess) ...[
+            const UsageAccessCard(),
+            const SizedBox(height: 16),
           ],
+          if (vm.loaded && !vm.checkedToday) ...[
+            const StartCheckInCard(),
+            const SizedBox(height: 16),
+          ],
+          if (vm.latest != null) HabitsCard(vm.latest!),
 
-          if (vm.history.isNotEmpty) ...[
+          if (vm.logs.isNotEmpty) ...[
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
-                  child: StatTile(label: 'Check-ins', value: '${vm.history.length}', onTap: () => onSelectTab(1)),
+                  child: StatTile(label: 'Days tracked', value: '${vm.logs.length}', onTap: () => onSelectTab(1)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -94,15 +96,14 @@ class HomeView extends StatelessWidget {
   }
 }
 
-class LastCheckInCard extends StatelessWidget {
-  const LastCheckInCard({super.key});
+class LatestDayCard extends StatelessWidget {
+  const LatestDayCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<AssessmentViewModel>();
+    final vm = context.watch<DailyViewModel>();
     final latest = vm.latest!;
     final change = vm.changeFromLast;
-    final summary = vm.latestDetail?.insight?.summary;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final color = AppColors.band(latest.band);
@@ -121,7 +122,10 @@ class LastCheckInCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Last check-in · ${timeAgo(latest.createdAt)}', style: TextStyle(color: muted)),
+                    child: Text(
+                      vm.checkedToday ? 'Today' : 'Last day · ${timeAgo(latest.date)}',
+                      style: TextStyle(color: muted),
+                    ),
                   ),
                   BandChip(latest.band),
                 ],
@@ -140,7 +144,7 @@ class LastCheckInCard extends StatelessWidget {
                     Icon(up ? Icons.trending_up : Icons.trending_down, size: 18, color: changeColor),
                     const SizedBox(width: 4),
                     Text(
-                      '${up ? '+' : ''}${change.toStringAsFixed(1)} vs last',
+                      '${up ? '+' : ''}${change.toStringAsFixed(1)} vs last day',
                       style: TextStyle(fontWeight: FontWeight.w700, color: changeColor),
                     ),
                   ],
@@ -154,10 +158,6 @@ class LastCheckInCard extends StatelessWidget {
                 color: color,
                 backgroundColor: color.withValues(alpha: 0.15),
               ),
-              if (summary != null) ...[
-                const SizedBox(height: 12),
-                Text(summary, maxLines: 3, overflow: TextOverflow.ellipsis),
-              ],
             ],
           ),
         ),
@@ -172,6 +172,7 @@ class StartCheckInCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final time = context.watch<SettingsViewModel>().dailyTime;
     return Material(
       color: colors.primary,
       borderRadius: BorderRadius.circular(16),
@@ -187,12 +188,12 @@ class StartCheckInCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Start a new check-in',
+                      "Do today's check now",
                       style: TextStyle(color: colors.onPrimary, fontSize: 17, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '12 questions · about 2 minutes',
+                      time == null ? '4 quick questions' : 'Or answer the notification at ${time.format(context)}',
                       style: TextStyle(color: colors.onPrimary.withValues(alpha: 0.85)),
                     ),
                   ],
@@ -207,35 +208,18 @@ class StartCheckInCard extends StatelessWidget {
   }
 }
 
-class RecommendationTile extends StatelessWidget {
-  const RecommendationTile(this.tip, {super.key});
-  final String tip;
-
-  IconData iconFor(String text) {
-    final t = text.toLowerCase();
-    if (t.contains('sleep') || t.contains('bed')) return Icons.bedtime_outlined;
-    if (t.contains('phone') || t.contains('screen') || t.contains('social') || t.contains('app')) {
-      return Icons.smartphone_outlined;
-    }
-    if (t.contains('walk') || t.contains('exercise') || t.contains('activ')) return Icons.directions_walk;
-    if (t.contains('study')) return Icons.menu_book_outlined;
-    if (t.contains('counsel') || t.contains('helpline') || t.contains('talk')) return Icons.favorite_outline;
-    return Icons.lightbulb_outline;
-  }
+class UsageAccessCard extends StatelessWidget {
+  const UsageAccessCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            IconBox(iconFor(tip)),
-            const SizedBox(width: 12),
-            Expanded(child: Text(tip, style: const TextStyle(fontWeight: FontWeight.w600))),
-          ],
-        ),
+      child: ListTile(
+        leading: const IconBox(Icons.smartphone_outlined),
+        title: const Text('Phone data is off'),
+        subtitle: const Text('Turn on usage access, so you never have to type your screen time.'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: context.read<DailyViewModel>().askUsageAccess,
       ),
     );
   }
@@ -258,8 +242,8 @@ class WelcomeCard extends StatelessWidget {
             Text('Welcome to CampusMind', style: theme.textTheme.titleLarge),
             const SizedBox(height: 6),
             Text(
-              'Answer 12 quick questions about your sleep, screen time, study and stress. '
-              'You get a wellbeing score from 1 to 10 and personal tips.',
+              'Your phone measures your social media time and unlocks. You answer four quick questions a day '
+              'and get a wellbeing score from 1 to 10.',
               style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],

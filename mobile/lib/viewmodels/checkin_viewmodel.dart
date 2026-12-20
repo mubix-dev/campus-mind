@@ -1,24 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models.dart';
 import '../services/api_service.dart';
+import '../services/daily_check_service.dart';
 
 class CheckInViewModel extends ChangeNotifier {
-  CheckInViewModel(this.api);
-  final ApiService api;
+  CheckInViewModel(this.dailyCheck);
+  final DailyCheckService dailyCheck;
 
-  int age = 20;
-  String? gender;
-  String country = 'Pakistan';
-  String academicLevel = 'Undergraduate';
-  String platform = 'Instagram';
-  String purpose = 'Entertainment';
-  double usageHours = 4;
-  double dailyUnlocks = 100;
+  String? stressLevel;
+  double sleepHours = 7;
   double studyHours = 3;
   double activityHours = 1;
-  double sleepHours = 7;
-  String? stressLevel;
+  double socialHours = 4;
+  double unlocks = 100;
 
   bool isLoading = false;
   String? error;
@@ -28,33 +24,25 @@ class CheckInViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  String? validate() {
-    if (gender == null) return 'Please select your gender';
-    if (stressLevel == null) return 'Please select your stress level';
-    return null;
-  }
-
-  Map<String, dynamic> toJson() => {
-        'age': age,
-        'gender': gender,
-        'country': country,
-        'academic_level': academicLevel,
-        'most_used_platform': platform,
-        'purpose_of_use': purpose,
-        'avg_daily_usage_hours': usageHours,
-        'daily_unlocks': dailyUnlocks.round(),
-        'study_hours': studyHours,
-        'physical_activity_hours': activityHours,
-        'sleep_hours_per_night': sleepHours,
-        'stress_level': stressLevel,
-      };
-
-  Future<Assessment?> submit() async {
+  Future<DailyLog?> submit() async {
+    if (stressLevel == null) {
+      error = 'Please select your stress level';
+      notifyListeners();
+      return null;
+    }
     isLoading = true;
     error = null;
     notifyListeners();
+
     try {
-      return await api.createAssessment(toJson());
+      final prefs = SharedPreferencesAsync();
+      await prefs.setString('stress', stressLevel!);
+      await prefs.setString('sleep', '$sleepHours');
+      await prefs.setString('study', '$studyHours');
+      await prefs.setString('activity', '$activityHours');
+      await prefs.setDouble('social', socialHours);
+      await prefs.setInt('unlocks', unlocks.round());
+      return await dailyCheck.send(DateTime.now());
     } catch (e) {
       error = errorMessage(e);
       return null;

@@ -8,8 +8,8 @@ import '../theme.dart';
 import 'common_widgets.dart';
 
 class ScoreGaugeCard extends StatelessWidget {
-  const ScoreGaugeCard(this.result, {super.key});
-  final Assessment result;
+  const ScoreGaugeCard(this.log, {super.key});
+  final DailyLog log;
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +25,12 @@ class ScoreGaugeCard extends StatelessWidget {
               width: 180,
               height: 150,
               child: CustomPaint(
-                painter: GaugePainter(score: result.score, color: AppColors.band(result.band)),
+                painter: GaugePainter(score: log.score, color: AppColors.band(log.band)),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      result.score.toStringAsFixed(1),
+                      log.score.toStringAsFixed(1),
                       style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, height: 1),
                     ),
                     Text('out of 10', style: TextStyle(color: muted)),
@@ -38,10 +38,10 @@ class ScoreGaugeCard extends StatelessWidget {
                 ),
               ),
             ),
-            BandChip(result.band),
+            BandChip(log.band),
             const SizedBox(height: 10),
             Text(
-              DateFormat('d MMM, HH:mm').format(result.createdAt),
+              DateFormat('EEEE, d MMM').format(log.date) + (log.estimated ? ' · Estimated' : ''),
               style: theme.textTheme.bodySmall?.copyWith(color: muted),
             ),
           ],

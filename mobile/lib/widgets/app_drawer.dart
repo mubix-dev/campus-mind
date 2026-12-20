@@ -55,7 +55,7 @@ class AppDrawer extends StatelessWidget {
         const NavigationDrawerDestination(icon: Icon(Icons.trending_up), label: Text('History')),
         const NavigationDrawerDestination(icon: Icon(Icons.person_outline), label: Text('Profile')),
         const Divider(indent: 28, endIndent: 28),
-        link(Icons.add_task, 'New check-in', () => open(Routes.checkin)),
+        link(Icons.add_task, "Today's check", () => open(Routes.checkin)),
         link(Icons.settings_outlined, 'Settings', () => open(Routes.settings)),
         link(Icons.help_outline, 'About & help', () => open(Routes.about)),
         const Divider(indent: 28, endIndent: 28),

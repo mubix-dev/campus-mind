@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../routes.dart';
-import '../viewmodels/assessment_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
 import '../widgets/app_drawer.dart';
 import 'history_view.dart';
 import 'home_view.dart';
@@ -18,13 +18,20 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   late int tab = widget.startTab;
+  late final AppLifecycleListener lifecycle;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<AssessmentViewModel>().loadHistory();
-    });
+    final daily = context.read<DailyViewModel>();
+    lifecycle = AppLifecycleListener(onResume: daily.load);
+    WidgetsBinding.instance.addPostFrameCallback((_) => daily.load());
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
   }
 
   void selectTab(int index) => setState(() => tab = index);
@@ -81,7 +88,7 @@ class _HomeShellState extends State<HomeShell> {
           ? FloatingActionButton.extended(
               onPressed: newCheckIn,
               icon: const Icon(Icons.add),
-              label: const Text('New check-in'),
+              label: const Text("Today's check"),
             )
           : null,
     );

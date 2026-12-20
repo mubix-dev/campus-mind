@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../models.dart';
 import '../routes.dart';
 import '../theme.dart';
-import '../viewmodels/assessment_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/trend_chart.dart';
 
@@ -21,24 +21,24 @@ class _HistoryViewState extends State<HistoryView> {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<AssessmentViewModel>();
+    final vm = context.watch<DailyViewModel>();
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
 
-    if (!vm.historyLoaded) return const Center(child: CircularProgressIndicator());
-    if (vm.historyError != null && vm.history.isEmpty) {
-      return ErrorView(message: vm.historyError!, onRetry: vm.loadHistory);
+    if (!vm.loaded) return const Center(child: CircularProgressIndicator());
+    if (vm.error != null && vm.logs.isEmpty) {
+      return ErrorView(message: vm.error!, onRetry: vm.load);
     }
 
     final now = DateTime.now();
     final items = [
-      for (final item in vm.history)
-        if (days == null || now.difference(item.createdAt).inDays < days!) item,
+      for (final item in vm.logs)
+        if (days == null || now.difference(item.date).inDays < days!) item,
     ];
     final rangeName = days == null ? 'all time' : '$days days';
 
     return RefreshIndicator(
-      onRefresh: vm.loadHistory,
+      onRefresh: vm.load,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
         children: [
@@ -62,12 +62,12 @@ class _HistoryViewState extends State<HistoryView> {
             Icon(Icons.trending_up, size: 56, color: muted),
             const SizedBox(height: 12),
             Text(
-              vm.history.isEmpty ? 'No check-ins yet' : 'No check-ins in the last $rangeName',
+              vm.logs.isEmpty ? 'No days yet' : 'No days in the last $rangeName',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium,
             ),
             Text(
-              vm.history.isEmpty ? 'Do your first one to start your trend.' : 'Try a longer time range.',
+              vm.logs.isEmpty ? 'Do your first daily check to start your trend.' : 'Try a longer time range.',
               textAlign: TextAlign.center,
               style: TextStyle(color: muted),
             ),
@@ -79,7 +79,7 @@ class _HistoryViewState extends State<HistoryView> {
           ],
 
           if (items.isNotEmpty) ...[
-            Text('Past check-ins', style: theme.textTheme.titleMedium),
+            Text('Past days', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             for (final item in items) HistoryTile(item),
           ],
@@ -91,7 +91,7 @@ class _HistoryViewState extends State<HistoryView> {
 
 class HistoryTile extends StatelessWidget {
   const HistoryTile(this.item, {super.key});
-  final Assessment item;
+  final DailyLog item;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +114,7 @@ class HistoryTile extends StatelessWidget {
           ),
         ),
         title: Text(bandLabel(item.band), style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(DateFormat('d MMM y · h:mm a').format(item.createdAt)),
+        subtitle: Text(DateFormat('EEEE, d MMM y').format(item.date) + (item.estimated ? ' · Estimated' : '')),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.pushNamed(context, Routes.result, arguments: item.id),
       ),

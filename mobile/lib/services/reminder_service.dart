@@ -8,7 +8,7 @@ import '../models.dart';
 
 class ReminderService {
   final _plugin = FlutterLocalNotificationsPlugin();
-  static const _reminderId = 1;
+  static const _oldWeeklyId = 1;
   static const _dailyId = 2;
 
   Future<void> init() async {
@@ -26,38 +26,38 @@ class ReminderService {
     return await android?.requestNotificationsPermission() ?? true;
   }
 
-  Future<bool> turnOn() async {
-    if (!await askPermission()) return false;
-
-    await _plugin.periodicallyShow(
-      id: _reminderId,
-      title: 'Time for your weekly check-in',
-      body: '12 questions · about 2 minutes. See how your week went.',
-      repeatInterval: RepeatInterval.weekly,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails('weekly_reminder', 'Weekly check-in reminder'),
-      ),
-    );
-    return true;
-  }
-
-  Future<void> turnOff() => _plugin.cancel(id: _reminderId);
-
   Future<void> scheduleDaily(TimeOfDay time) async {
-    final now = DateTime.now();
-    var next = DateTime(now.year, now.month, now.day, time.hour, time.minute);
-    if (next.isBefore(now)) next = next.add(const Duration(days: 1));
-
+    final question = dailyQuestions.first;
+    await _plugin.cancel(id: _oldWeeklyId);
+    await _plugin.cancel(id: _dailyId);
     await _plugin.zonedSchedule(
       id: _dailyId,
-      title: dailyQuestions.first.text,
-      body: _hint(dailyQuestions.first),
-      scheduledDate: tz.TZDateTime.from(next, tz.UTC),
+      title: question.text,
+      body: _hint(question),
+      scheduledDate: tz.TZDateTime.from(_next(time.hour, time.minute), tz.UTC),
       matchDateTimeComponents: DateTimeComponents.time,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      notificationDetails: _details(dailyQuestions.first),
+      notificationDetails: _details(question),
     );
+    await Workmanager().registerPeriodicTask(
+      estimateJob,
+      estimateJob,
+      frequency: const Duration(hours: 24),
+      initialDelay: _next(time.hour + 2, time.minute).difference(DateTime.now()),
+      constraints: Constraints(networkType: NetworkType.connected),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
+    );
+  }
+
+  Future<void> stopDaily() async {
+    await _plugin.cancel(id: _dailyId);
+    await Workmanager().cancelAll();
+  }
+
+  DateTime _next(int hour, int minute) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, hour % 24, minute);
+    return today.isAfter(now) ? today : today.add(const Duration(days: 1));
   }
 
   Future<void> ask(DailyQuestion question) {
@@ -69,22 +69,29 @@ class ReminderService {
     );
   }
 
-  Future<void> showMessage(String title, String body) {
-    return _plugin.show(id: _dailyId, title: title, body: body, notificationDetails: _details(null));
+  Future<void> showMessage(String title, String body, {bool private = false}) {
+    return _plugin.show(id: _dailyId, title: title, body: body, notificationDetails: _details(null, private: private));
+  }
+
+  Future<void> showScore(DailyLog log, double? change) {
+    var text = 'Tap to see your day.';
+    if (change != null) text = '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} since last time. $text';
+    if (log.band == 'at_risk') text = 'It looks like a hard day. Support is one tap away.';
+    return showMessage("Today's score: ${log.score.toStringAsFixed(1)} / 10", text, private: true);
   }
 
   String _hint(DailyQuestion question) {
     return question.canType ? 'Tap an answer, or type the hours, like 1.5.' : 'Tap an answer.';
   }
 
-  NotificationDetails _details(DailyQuestion? question) {
+  NotificationDetails _details(DailyQuestion? question, {bool private = false}) {
     return NotificationDetails(
       android: AndroidNotificationDetails(
         'daily_check',
         'Daily check',
         importance: Importance.high,
         priority: Priority.high,
-        visibility: NotificationVisibility.private,
+        visibility: private ? NotificationVisibility.secret : NotificationVisibility.private,
         styleInformation: const BigTextStyleInformation(''),
         actions: [
           if (question != null)

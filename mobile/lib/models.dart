@@ -7,13 +7,21 @@ class User {
   final String email;
   final String? profilePicUrl;
   final DateTime createdAt;
+  final int? age;
+  final String? gender;
+  final String? country;
+  final Map<String, dynamic> goals;
 
   User.fromJson(Map<String, dynamic> json)
       : id = json['id'],
         name = json['name'],
         email = json['email'],
         profilePicUrl = json['profile_pic_url'],
-        createdAt = DateTime.parse(json['created_at']).toLocal();
+        createdAt = DateTime.parse(json['created_at']).toLocal(),
+        age = json['age'],
+        gender = json['gender'],
+        country = json['country'],
+        goals = json['goals'] ?? {};
 
   String get firstName => name.split(' ').first;
 
@@ -24,43 +32,42 @@ class User {
   }
 }
 
-class Insight {
-  final String summary;
-  final List<String> riskFactors;
-  final List<String> recommendations;
+class PersonalDetails {
+  PersonalDetails([User? user])
+      : age = user?.age ?? 20,
+        gender = user?.gender,
+        country = user?.country ?? 'Pakistan';
 
-  Insight.fromJson(Map<String, dynamic> json)
-      : summary = json['summary'] ?? '',
-        riskFactors = List<String>.from(json['risk_factors'] ?? []),
-        recommendations = List<String>.from(json['recommendations'] ?? []);
+  int age;
+  String? gender;
+  String country;
 }
 
-class Assessment {
+class DailyLog {
   final int id;
+  final DateTime date;
   final double score;
   final String band;
-  final DateTime createdAt;
-  final Insight? insight;
+  final bool estimated;
+  final double socialHours;
+  final int unlocks;
+  final String stressLevel;
+  final double sleepHours;
+  final double studyHours;
+  final double activityHours;
 
-  final double? sleepHours;
-  final double? usageHours;
-  final double? studyHours;
-  final double? activityHours;
-  final int? dailyUnlocks;
-  final String? stressLevel;
-
-  Assessment.fromJson(Map<String, dynamic> json)
+  DailyLog.fromJson(Map<String, dynamic> json)
       : id = json['id'],
+        date = DateTime.parse(json['date']),
         score = (json['score'] as num).toDouble(),
         band = json['band'],
-        createdAt = DateTime.parse(json['created_at']).toLocal(),
-        insight = json['insight'] == null ? null : Insight.fromJson(json['insight']),
-        sleepHours = (json['sleep_hours_per_night'] as num?)?.toDouble(),
-        usageHours = (json['avg_daily_usage_hours'] as num?)?.toDouble(),
-        studyHours = (json['study_hours'] as num?)?.toDouble(),
-        activityHours = (json['physical_activity_hours'] as num?)?.toDouble(),
-        dailyUnlocks = json['daily_unlocks'],
-        stressLevel = json['stress_level'];
+        estimated = json['estimated'],
+        socialHours = (json['avg_daily_usage_hours'] as num).toDouble(),
+        unlocks = json['daily_unlocks'],
+        stressLevel = json['stress_level'],
+        sleepHours = (json['sleep_hours_per_night'] as num).toDouble(),
+        studyHours = (json['study_hours'] as num).toDouble(),
+        activityHours = (json['physical_activity_hours'] as num).toDouble();
 }
 
 String bandLabel(String band) {
@@ -82,12 +89,6 @@ String bandDescription(String band) {
 
 class CheckInOptions {
   static const genders = ['Male', 'Female'];
-  static const academicLevels = ['High School', 'Undergraduate', 'Graduate'];
-  static const platforms = [
-    'Facebook', 'Instagram', 'KakaoTalk', 'LINE', 'LinkedIn', 'Snapchat',
-    'TikTok', 'Twitter', 'VKontakte', 'WeChat', 'WhatsApp', 'YouTube',
-  ];
-  static const purposes = ['Education', 'Entertainment', 'Networking', 'News'];
   static const stressLevels = ['Low', 'Medium', 'High', 'Very High'];
   static const countries = [
     'Pakistan', 'India', 'Bangladesh', 'Sri Lanka', 'Nepal', 'Maldives',

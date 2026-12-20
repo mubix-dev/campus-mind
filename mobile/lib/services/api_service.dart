@@ -69,24 +69,26 @@ class ApiService {
     return User.fromJson(res.data);
   }
 
-  Future<Assessment> createAssessment(Map<String, dynamic> answers) async {
-    final res = await _dio.post('/assessments/predict', data: answers);
-    return Assessment.fromJson(res.data);
+  Future<User> updateProfile(PersonalDetails details, Map<String, dynamic> goals) async {
+    final res = await _dio.put('/users/me', data: {
+      'age': details.age,
+      'gender': details.gender,
+      'country': details.country,
+      'goals': goals,
+    });
+    return User.fromJson(res.data);
   }
 
-  Future<List<Assessment>> getAssessments() async {
-    final res = await _dio.get('/assessments/list');
-    return (res.data as List).map((json) => Assessment.fromJson(json)).toList();
+  Future<DailyLog> saveDailyLog(Map<String, dynamic> data) async {
+    final res = await _dio.post('/daily-logs', data: data);
+    final newToken = res.headers.value('x-new-token');
+    if (newToken != null) await _storage.write(key: 'token', value: newToken);
+    return DailyLog.fromJson(res.data);
   }
 
-  Future<Assessment> getAssessment(int id) async {
-    final res = await _dio.get('/assessments/$id');
-    return Assessment.fromJson(res.data);
-  }
-
-  Future<Assessment> analyzeAssessment(int id) async {
-    final res = await _dio.post('/assessments/$id/analyze');
-    return Assessment.fromJson(res.data);
+  Future<List<DailyLog>> getDailyLogs() async {
+    final res = await _dio.get('/daily-logs', queryParameters: {'days': 365});
+    return (res.data as List).map((json) => DailyLog.fromJson(json)).toList();
   }
 }
 

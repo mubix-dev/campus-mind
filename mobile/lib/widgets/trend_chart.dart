@@ -7,7 +7,7 @@ import '../theme.dart';
 
 class TrendChart extends StatelessWidget {
   const TrendChart({super.key, required this.items, required this.title});
-  final List<Assessment> items;
+  final List<DailyLog> items;
   final String title;
 
   @override
@@ -70,7 +70,7 @@ class TrendChart extends StatelessWidget {
                           if (i >= items.length || i % showDateEvery != 0) return const SizedBox();
                           return Padding(
                             padding: const EdgeInsets.only(top: 6),
-                            child: Text(DateFormat('d MMM').format(items[i].createdAt), style: muted),
+                            child: Text(DateFormat('d MMM').format(items[i].date), style: muted),
                           );
                         },
                       ),

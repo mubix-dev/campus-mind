@@ -39,7 +39,7 @@ class _SplashViewState extends State<SplashView> {
     await Future.delayed(const Duration(milliseconds: 1500));
     final loggedIn = await check;
     if (!mounted) return;
-    Navigator.pushReplacementNamed(context, loggedIn ? Routes.home : Routes.login);
+    Navigator.pushReplacementNamed(context, loggedIn ? Routes.afterLogin(context) : Routes.login);
   }
 
   @override

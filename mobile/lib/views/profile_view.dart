@@ -8,10 +8,11 @@ import 'package:share_plus/share_plus.dart';
 
 import '../models.dart';
 import '../routes.dart';
-import '../viewmodels/assessment_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
 import '../viewmodels/settings_viewmodel.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/details_sheet.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
 
@@ -54,7 +55,7 @@ class ProfileView extends StatelessWidget {
     final yes = await showConfirmDialog(
       context,
       title: 'Delete account?',
-      message: 'This permanently deletes your account and all your check-ins. This cannot be undone.',
+      message: 'This permanently deletes your account and all your days. This cannot be undone.',
       confirmText: 'Delete',
       danger: true,
     );
@@ -64,8 +65,7 @@ class ProfileView extends StatelessWidget {
     final ok = await auth.deleteAccount();
     if (!context.mounted) return;
     if (ok) {
-      context.read<AssessmentViewModel>().clear();
-      Navigator.pushNamedAndRemoveUntil(context, Routes.login, (route) => false);
+      await leaveAccount(context);
     } else {
       showMessage(context, auth.error!);
     }
@@ -73,31 +73,40 @@ class ProfileView extends StatelessWidget {
 
   Future<void> exportData(BuildContext context) async {
     final user = context.read<AuthViewModel>().user!;
-    final history = context.read<AssessmentViewModel>().history;
+    final logs = context.read<DailyViewModel>().logs;
     final lines = [
-      'date,score,band',
-      for (final item in history) '${item.createdAt.toIso8601String()},${item.score},${item.band}',
+      'date,score,band,stress,sleep,study,activity,social_media,unlocks,estimated',
+      for (final log in logs)
+        '${DateFormat('yyyy-MM-dd').format(log.date)},${log.score},${log.band},${log.stressLevel},${log.sleepHours},'
+            '${log.studyHours},${log.activityHours},${log.socialHours},${log.unlocks},${log.estimated}',
     ];
     final file = XFile.fromData(utf8.encode(lines.join('\n')), mimeType: 'text/csv');
     await SharePlus.instance.share(ShareParams(
       text: 'CampusMind data for ${user.name} (${user.email})',
       files: [file],
-      fileNameOverrides: ['campusmind_checkins.csv'],
+      fileNameOverrides: ['campusmind_days.csv'],
     ));
   }
 
-  Future<void> toggleReminder(BuildContext context, bool on) async {
-    final ok = await context.read<SettingsViewModel>().setWeeklyReminder(on);
-    if (!ok && context.mounted) {
+  Future<void> changeTime(BuildContext context) async {
+    final settings = context.read<SettingsViewModel>();
+    final time = await showTimePicker(context: context, initialTime: settings.dailyTime ?? TimeOfDay.now());
+    if (time == null) return;
+    final allowed = await settings.setDailyTime(time);
+    if (!allowed && context.mounted) {
       showMessage(context, 'Allow notifications for CampusMind in your phone settings first');
     }
+  }
+
+  void editDetails(BuildContext context) {
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (context) => const DetailsSheet());
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
     final settings = context.watch<SettingsViewModel>();
-    final checkIns = context.watch<AssessmentViewModel>().history.length;
+    final days = context.watch<DailyViewModel>().logs.length;
     final user = auth.user;
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
@@ -125,7 +134,7 @@ class ProfileView extends StatelessWidget {
                       Text(user.email, style: TextStyle(color: muted)),
                       const SizedBox(height: 2),
                       Text(
-                        'Member since ${DateFormat('MMM y').format(user.createdAt)} · $checkIns check-ins',
+                        'Member since ${DateFormat('MMM y').format(user.createdAt)} · $days days tracked',
                         style: theme.textTheme.bodySmall?.copyWith(color: muted),
                       ),
                     ],
@@ -149,11 +158,15 @@ class ProfileView extends StatelessWidget {
         Card(
           child: Column(
             children: [
-              CheckboxListTile(
-                title: const Text('Weekly check-in reminder'),
-                value: settings.weeklyReminder,
-                onChanged: (on) => toggleReminder(context, on!),
+              ListTile(
+                title: const Text('Daily check time'),
+                trailing: Text(
+                  settings.dailyTime?.format(context) ?? 'Off',
+                  style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary),
+                ),
+                onTap: () => changeTime(context),
               ),
+              MenuTile('Personal details', onTap: () => editDetails(context)),
               CheckboxListTile(
                 title: const Text('Dark mode'),
                 value: isDark,

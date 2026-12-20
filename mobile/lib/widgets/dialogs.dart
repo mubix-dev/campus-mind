@@ -4,8 +4,9 @@ import 'package:provider/provider.dart';
 import '../models.dart';
 import '../routes.dart';
 import '../theme.dart';
-import '../viewmodels/assessment_viewmodel.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
+import '../viewmodels/settings_viewmodel.dart';
 import 'common_widgets.dart';
 
 void showMessage(BuildContext context, String text) {
@@ -41,14 +42,20 @@ Future<void> confirmLogout(BuildContext context) async {
   final yes = await showConfirmDialog(
     context,
     title: 'Log out?',
-    message: "You'll need to log in again to see your check-ins.",
+    message: "You'll need to log in again to see your days. The daily question stops until then.",
     confirmText: 'Log out',
   );
   if (!yes || !context.mounted) return;
 
   await context.read<AuthViewModel>().logout();
   if (!context.mounted) return;
-  context.read<AssessmentViewModel>().clear();
+  await leaveAccount(context);
+}
+
+Future<void> leaveAccount(BuildContext context) async {
+  context.read<DailyViewModel>().clear();
+  await context.read<SettingsViewModel>().clearDaily();
+  if (!context.mounted) return;
   Navigator.pushNamedAndRemoveUntil(context, Routes.login, (route) => false);
 }
 
@@ -100,9 +107,11 @@ void showBandInfoSheet(BuildContext context) {
 void showPrivacySheet(BuildContext context) {
   const points = {
     'What we store': 'Your name, email, password (stored hashed, so nobody can read it), optional profile photo, '
-        'your check-in answers, scores and AI insights.',
+        'your age, gender and country, your daily answers and scores, and two totals from your phone: '
+        'hours on social media and number of unlocks.',
     'Why': 'Only to show your score, your history and your personal tips. Nothing is sold or shared for ads.',
-    'AI insights': 'Your answers (never your name or email) are sent to an AI model to write your insight.',
+    'What we never read': 'Your messages, your photos, or what you do inside other apps. '
+        'The time for each app stays on your phone. Only the total is sent.',
     'Your control': 'Export your data or delete your account and all your data any time from Profile.',
   };
 

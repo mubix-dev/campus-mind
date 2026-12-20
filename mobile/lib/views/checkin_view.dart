@@ -3,235 +3,92 @@ import 'package:provider/provider.dart';
 
 import '../models.dart';
 import '../routes.dart';
-import '../viewmodels/assessment_viewmodel.dart';
 import '../viewmodels/checkin_viewmodel.dart';
+import '../viewmodels/daily_viewmodel.dart';
 import '../widgets/common_widgets.dart';
-import '../widgets/dialogs.dart';
 import '../widgets/form_fields.dart';
-import '../widgets/review_sheet.dart';
 
-class CheckInView extends StatefulWidget {
+class CheckInView extends StatelessWidget {
   const CheckInView({super.key});
 
+  Future<void> submit(BuildContext context) async {
+    final log = await context.read<CheckInViewModel>().submit();
+    if (log == null || !context.mounted) return;
+    await context.read<DailyViewModel>().load();
+    if (!context.mounted) return;
+    Navigator.pushReplacementNamed(context, Routes.result, arguments: log.id);
+  }
+
   @override
-  State<CheckInView> createState() => _CheckInViewState();
-}
+  Widget build(BuildContext context) {
+    final vm = context.watch<CheckInViewModel>();
+    final usageAccess = context.watch<DailyViewModel>().usageAccess;
 
-class _CheckInViewState extends State<CheckInView> {
-  int step = 0;
-
-  static const titles = ['About you', 'Phone & social media', 'Study, sleep & stress'];
-  static const subtitles = [
-    'A few basics. You only change these if something changed.',
-    'Answer for a typical day this week.',
-    'Your daily habits and how you feel.',
-  ];
-  static const nextLabels = ['Next: phone & social', 'Next: study & sleep', 'Review answers'];
-
-  void next() {
-    if (step == 0 && context.read<CheckInViewModel>().gender == null) {
-      showMessage(context, 'Please select your gender');
-    } else if (step < 2) {
-      setState(() => step++);
-    } else {
-      openReview();
-    }
-  }
-
-  void back() {
-    if (step == 0) {
-      Navigator.pop(context);
-    } else {
-      setState(() => step--);
-    }
-  }
-
-  void openReview() {
-    final vm = context.read<CheckInViewModel>();
-    final problem = vm.validate();
-    if (problem != null) {
-      showMessage(context, problem);
-      return;
-    }
-    vm.error = null;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => ReviewSheet(onSubmit: submit),
-    );
-  }
-
-  Future<void> submit() async {
-    final assessments = context.read<AssessmentViewModel>();
-    final navigator = Navigator.of(context);
-
-    final result = await context.read<CheckInViewModel>().submit();
-    if (result == null) return;
-
-    assessments.current = result;
-    assessments.loadHistory();
-
-    navigator.pushNamedAndRemoveUntil(
-      Routes.result,
-      ModalRoute.withName(Routes.home),
-      arguments: result.id,
-    );
-  }
-
-  List<Widget> aboutYou(CheckInViewModel vm) {
-    return [
-      Dropdown(
-        label: 'Age',
-        value: '${vm.age}',
-        items: CheckInOptions.ages,
-        onChanged: (value) => vm.update(() => vm.age = int.parse(value)),
-      ),
+    final questions = [
       ButtonChoice(
-        label: 'Gender',
-        options: CheckInOptions.genders,
-        selected: vm.gender,
-        onChanged: (value) => vm.update(() => vm.gender = value),
-      ),
-      Dropdown(
-        label: 'Country',
-        value: vm.country,
-        items: CheckInOptions.countries,
-        onChanged: (value) => vm.update(() => vm.country = value),
-      ),
-      Dropdown(
-        label: 'Academic level',
-        value: vm.academicLevel,
-        items: CheckInOptions.academicLevels,
-        onChanged: (value) => vm.update(() => vm.academicLevel = value),
-      ),
-    ];
-  }
-
-  List<Widget> phoneUse(CheckInViewModel vm) {
-    return [
-      ChipChoice(
-        label: 'Which app do you use most?',
-        options: CheckInOptions.platforms,
-        selected: vm.platform,
-        onChanged: (value) => vm.update(() => vm.platform = value),
-      ),
-      Dropdown(
-        label: 'Mainly for?',
-        value: vm.purpose,
-        items: CheckInOptions.purposes,
-        onChanged: (value) => vm.update(() => vm.purpose = value),
+        label: 'How stressed were you today?',
+        options: CheckInOptions.stressLevels,
+        selected: vm.stressLevel,
+        onChanged: (value) => vm.update(() => vm.stressLevel = value),
       ),
       SliderField(
-        label: 'Hours on social media per day',
-        unit: ' h',
-        value: vm.usageHours,
-        max: 16,
-        onChanged: (value) => vm.update(() => vm.usageHours = value),
-      ),
-      SliderField(
-        label: 'Phone unlocks per day',
-        value: vm.dailyUnlocks,
-        max: 400,
-        step: 10,
-        tip: 'Tip: Android shows this under Digital Wellbeing.',
-        onChanged: (value) => vm.update(() => vm.dailyUnlocks = value),
-      ),
-    ];
-  }
-
-  List<Widget> habits(CheckInViewModel vm) {
-    return [
-      SliderField(
-        label: 'Study per day',
-        unit: ' h',
-        value: vm.studyHours,
-        max: 14,
-        onChanged: (value) => vm.update(() => vm.studyHours = value),
-      ),
-      SliderField(
-        label: 'Physical activity per day',
-        unit: ' h',
-        value: vm.activityHours,
-        max: 6,
-        onChanged: (value) => vm.update(() => vm.activityHours = value),
-      ),
-      SliderField(
-        label: 'Sleep per night',
+        label: 'Sleep last night',
         unit: ' h',
         value: vm.sleepHours,
         min: 2,
         max: 12,
         onChanged: (value) => vm.update(() => vm.sleepHours = value),
       ),
-      ButtonChoice(
-        label: 'Stress level this week',
-        options: CheckInOptions.stressLevels,
-        selected: vm.stressLevel,
-        onChanged: (value) => vm.update(() => vm.stressLevel = value),
+      SliderField(
+        label: 'Study today',
+        unit: ' h',
+        value: vm.studyHours,
+        max: 14,
+        onChanged: (value) => vm.update(() => vm.studyHours = value),
       ),
+      SliderField(
+        label: 'Physical activity today',
+        unit: ' h',
+        value: vm.activityHours,
+        max: 6,
+        onChanged: (value) => vm.update(() => vm.activityHours = value),
+      ),
+      if (!usageAccess) ...[
+        SliderField(
+          label: 'Social media today',
+          unit: ' h',
+          value: vm.socialHours,
+          max: 16,
+          onChanged: (value) => vm.update(() => vm.socialHours = value),
+        ),
+        SliderField(
+          label: 'Phone unlocks today',
+          value: vm.unlocks,
+          max: 400,
+          step: 10,
+          tip: 'Android shows this under Digital Wellbeing.',
+          onChanged: (value) => vm.update(() => vm.unlocks = value),
+        ),
+      ],
     ];
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CheckInViewModel>();
-    final theme = Theme.of(context);
-
-    List<Widget> questions;
-    if (step == 0) {
-      questions = aboutYou(vm);
-    } else if (step == 1) {
-      questions = phoneUse(vm);
-    } else {
-      questions = habits(vm);
-    }
-
-    return PopScope(
-      canPop: step == 0,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) back();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            tooltip: 'Close',
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text('Step ${step + 1} of 3'),
-          centerTitle: true,
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(12),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: ProgressBars(filled: step + 1, total: 3),
+    return Scaffold(
+      appBar: AppBar(title: const Text("Today's check")),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          if (usageAccess) ...[
+            Text(
+              'Your social media time and unlocks come from your phone.',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
-          ),
-        ),
-        body: ListView(
-          key: ValueKey(step),
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            Text(titles[step], style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 4),
-            Text(subtitles[step], style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
             const SizedBox(height: 20),
-            for (final question in questions)
-              Padding(padding: const EdgeInsets.only(bottom: 18), child: question),
           ],
-        ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-            child: Row(
-              children: [
-                Expanded(child: OutlinedButton(onPressed: back, child: const Text('Back'))),
-                const SizedBox(width: 12),
-                Expanded(flex: 2, child: FilledButton(onPressed: next, child: Text(nextLabels[step]))),
-              ],
-            ),
-          ),
-        ),
+          for (final question in questions)
+            Padding(padding: const EdgeInsets.only(bottom: 18), child: question),
+          ErrorText(vm.error),
+          LoadingButton(label: 'Get my score', loading: vm.isLoading, onPressed: () => submit(context)),
+        ],
       ),
     );
   }
