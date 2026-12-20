@@ -58,6 +58,11 @@ class SettingsView extends StatelessWidget {
                   subtitle: Text(apiBaseUrl),
                 ),
                 MenuTile(
+                  'Phone data test',
+                  icon: Icons.science_outlined,
+                  onTap: () => Navigator.pushNamed(context, Routes.phoneTest),
+                ),
+                MenuTile(
                   'About & help',
                   icon: Icons.help_outline,
                   onTap: () => Navigator.pushNamed(context, Routes.about),

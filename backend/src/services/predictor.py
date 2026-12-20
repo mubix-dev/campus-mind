@@ -18,7 +18,6 @@ def load_model():
     print("Model Loaded Successfully!")
 
 def predict_score(data:AssessmentCreateSchema) -> float:
-    # The model uses only the student's 6 habits (see the end of training/training.ipynb)
     row = pd.DataFrame([{
         "Avg_Daily_Usage_Hours":   data.avg_daily_usage_hours,
         "Daily_Unlocks":           data.daily_unlocks,

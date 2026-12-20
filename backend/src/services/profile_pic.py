@@ -11,16 +11,14 @@ cloudinary.config(
 )
 
 def _public_id(user_id: int) -> str:
-    # One image per user: a new upload overwrites the old one, so nothing is left behind.
     return f"campusmind/profile_pics/user_{user_id}"
 
 async def upload_profile_pic(user_id: int, data: bytes) -> str:
-    # The Cloudinary SDK is blocking, so run it in a thread to keep the server responsive.
     result = await asyncio.to_thread(
         cloudinary.uploader.upload,
         data,
         public_id = _public_id(user_id),
-        asset_folder = "campusmind/profile_pics",   # folder shown in the Cloudinary Media Library
+        asset_folder = "campusmind/profile_pics",
         overwrite = True,
         invalidate = True,
         transformation = [{"width": 400, "height": 400, "crop": "fill", "gravity": "face"}],

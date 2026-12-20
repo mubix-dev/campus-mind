@@ -4,6 +4,7 @@ import 'views/about_view.dart';
 import 'views/checkin_view.dart';
 import 'views/home_shell.dart';
 import 'views/login_view.dart';
+import 'views/phone_test_view.dart';
 import 'views/register_view.dart';
 import 'views/result_view.dart';
 import 'views/settings_view.dart';
@@ -20,6 +21,7 @@ class Routes {
   static const result = '/result';
   static const settings = '/settings';
   static const about = '/about';
+  static const phoneTest = '/phone-test';
 
   static Map<String, WidgetBuilder> all = {
     splash: (context) => const SplashView(),
@@ -30,5 +32,6 @@ class Routes {
     result: (context) => ResultView(id: ModalRoute.of(context)!.settings.arguments as int),
     settings: (context) => const SettingsView(),
     about: (context) => const AboutView(),
+    phoneTest: (context) => const PhoneTestView(),
   };
 }

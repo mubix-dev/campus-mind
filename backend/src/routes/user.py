@@ -1,5 +1,5 @@
 from fastapi import APIRouter,status,Depends,Response,UploadFile
-from src.schemas.user import UserCreateSchema,UserOutputSchema,UserLoginSchema
+from src.schemas.user import UserCreateSchema,UserOutputSchema,UserLoginSchema,UserUpdateSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.utils.db import get_db
 from src.controllers import user
@@ -20,6 +20,10 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession=Depends(g
 @user_router.get("/me",response_model=UserOutputSchema, status_code=status.HTTP_200_OK)
 async def get_me(current_user:UserModel=Depends(is_authenticated)):
     return current_user
+
+@user_router.put("/me",response_model=UserOutputSchema,status_code=status.HTTP_200_OK)
+async def update_me(body:UserUpdateSchema,current_user:UserModel=Depends(is_authenticated),db:AsyncSession=Depends(get_db)):
+    return await user.update_user(body,current_user,db)
 
 @user_router.put("/me/profile-pic",response_model=UserOutputSchema,status_code=status.HTTP_200_OK)
 async def update_profile_pic(file:UploadFile,current_user:UserModel=Depends(is_authenticated),db:AsyncSession=Depends(get_db)):

@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Fix A: lets a USB-connected phone (or the emulator) reach the backend on this laptop.
-# On every connected device, "localhost:8000" is forwarded to the laptop's port 8000,
-# so no Wi-Fi, IP address or firewall setup is needed.
-# Run it again after re-plugging the phone.
 
 ADB=$(command -v adb || echo "$HOME/Android/Sdk/platform-tools/adb")
 

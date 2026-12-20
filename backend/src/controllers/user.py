@@ -1,4 +1,4 @@
-from src.schemas.user import UserCreateSchema,UserLoginSchema
+from src.schemas.user import UserCreateSchema,UserLoginSchema,UserUpdateSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from src.models.user import UserModel
@@ -12,13 +12,21 @@ from src.services.profile_pic import upload_profile_pic,delete_profile_pic
 password_hash = PasswordHash.recommended()
 
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
-MAX_IMAGE_SIZE = 5 * 1024 * 1024   # 5 MB
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
 def get_hashed_password(password):
     return password_hash.hash(password)
 
 def verify_password(plain_password,hashed_password):
     return password_hash.verify(plain_password,hashed_password)
+
+def create_token(user_id:int) -> str:
+    expires_in = datetime.now(timezone.utc) + timedelta(minutes=settings.EXP_TIME)
+    return jwt.encode(
+        {"_id":user_id,"exp":expires_in},
+        settings.SECRET_KEY,
+        settings.ALGORITHM
+    )
 
 async def register(body:UserCreateSchema,db:AsyncSession):
 
@@ -86,13 +94,7 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
             detail="Invalid Credentials"
         )
 
-    expires_in = datetime.now(timezone.utc) + timedelta(minutes=settings.EXP_TIME)
-
-    token = jwt.encode(
-        {"_id":user.id,"exp":expires_in},
-        settings.SECRET_KEY,
-        settings.ALGORITHM
-    )
+    token = create_token(user.id)
 
     response.set_cookie(
         key="token",
@@ -105,6 +107,14 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
 
 
     return {"token":token,"token_type":"bearer"}
+
+
+async def update_user(body:UserUpdateSchema,current_user:UserModel,db:AsyncSession):
+    for field,value in body.model_dump().items():
+        setattr(current_user,field,value)
+    await db.commit()
+    await db.refresh(current_user)
+    return current_user
 
 
 async def update_profile_pic(file:UploadFile,current_user:UserModel,db:AsyncSession):
@@ -121,7 +131,6 @@ async def update_profile_pic(file:UploadFile,current_user:UserModel,db:AsyncSess
             detail="Image must be 5 MB or smaller"
         )
 
-    # Release the DB connection while uploading (same reason as in analyze_assessment).
     await db.commit()
     try:
         url = await upload_profile_pic(current_user.id, data)
@@ -146,7 +155,6 @@ async def delete_user(current_user:UserModel,db:AsyncSession):
         await db.rollback()
         raise
 
-    # The account is already gone; a Cloudinary error here shouldn't fail the request.
     if current_user.profile_pic_url:
         try:
             await delete_profile_pic(current_user.id)

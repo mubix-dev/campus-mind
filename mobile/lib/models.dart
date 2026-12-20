@@ -98,6 +98,31 @@ class CheckInOptions {
   static final ages = [for (var age = 16; age <= 30; age++) '$age'];
 }
 
+class DailyQuestion {
+  const DailyQuestion(this.id, this.text, this.choices, {this.canType = true, this.min = 0, this.max = 24});
+  final String id;
+  final String text;
+  final Map<String, double> choices;
+  final bool canType;
+  final double min;
+  final double max;
+
+  double? valueOf(String answer) {
+    final value = choices[answer] ?? double.tryParse(answer);
+    if (value == null || value < min || value > max) return null;
+    return value;
+  }
+}
+
+const dailyQuestions = [
+  DailyQuestion('stress', 'How stressed were you today?', {'Low': 1, 'Medium': 2, 'High': 3, 'Very High': 4},
+      canType: false),
+  DailyQuestion('sleep', 'How many hours did you sleep last night?', {'5': 5, '6': 6, '7': 7, '8': 8}, min: 2, max: 12),
+  DailyQuestion('study', 'How many hours did you study today?', {'0': 0, '1–2': 1.5, '3–4': 3.5, '5+': 5.5}, max: 14),
+  DailyQuestion('activity', 'How long were you physically active today?',
+      {'None': 0, '30 min': 0.5, '1 h': 1, '2 h': 2}, max: 6),
+];
+
 String timeAgo(DateTime date) {
   final now = DateTime.now();
   final days = DateTime(now.year, now.month, now.day).difference(DateTime(date.year, date.month, date.day)).inDays;

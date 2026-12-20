@@ -63,14 +63,12 @@ async def analyze_assessment(assessment_id:int,user:UserModel,db:AsyncSession):
     if assessment.insight:
         return assessment
 
-    # End the read transaction so the DB connection isn't held open while we
-    # wait for the LLM (Neon closes idle connections → "connection is closed").
     await db.commit()
 
     insight = await generate_insight(assessment)
 
     if insight is None:
-        assessment.insight = fallback_insight(assessment)   # returned, but not committed → not saved
+        assessment.insight = fallback_insight(assessment)
         return assessment
 
     assessment.insight = insight
