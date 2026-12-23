@@ -11,6 +11,7 @@ class AuthViewModel extends ChangeNotifier {
   User? user;
   bool isLoading = false;
   String? error;
+  String? unverifiedEmail;
 
   Future<bool> checkSession() async {
     if (!await api.hasToken()) return false;
@@ -24,17 +25,35 @@ class AuthViewModel extends ChangeNotifier {
   }
 
   Future<bool> login(String email, String password) {
+    unverifiedEmail = null;
     return _run(() async {
-      await api.login(email.trim(), password);
+      try {
+        await api.login(email.trim(), password);
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 403) unverifiedEmail = email.trim();
+        rethrow;
+      }
       user = await api.getMe();
     });
   }
 
   Future<bool> register(String name, String email, String password) {
+    return _run(() => api.register(name.trim(), email.trim(), password));
+  }
+
+  Future<bool> verifyEmail(String email, String code) {
     return _run(() async {
-      await api.register(name.trim(), email.trim(), password);
+      await api.verifyEmail(email, code.trim());
       user = await api.getMe();
     });
+  }
+
+  Future<bool> resendCode(String email) => _run(() => api.resendCode(email));
+
+  Future<bool> forgotPassword(String email) => _run(() => api.forgotPassword(email.trim()));
+
+  Future<bool> resetPassword(String email, String code, String password) {
+    return _run(() => api.resetPassword(email.trim(), code.trim(), password));
   }
 
   Future<bool> uploadProfilePic(String filePath) {

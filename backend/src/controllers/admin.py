@@ -40,7 +40,7 @@ async def get_stats(db: AsyncSession):
     today = date.today()
     week_ago = datetime.now() - timedelta(days=7)
 
-    users = (await db.execute(select(UserModel).where(UserModel.role == "student"))).scalars().all()
+    users = (await db.execute(select(UserModel).where(UserModel.role == "student").where(UserModel.is_verified))).scalars().all()
     student_ids = {user.id for user in users}
     logs = (await db.execute(
         select(DailyLogModel).where(DailyLogModel.date > today - timedelta(days=30))

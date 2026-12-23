@@ -1,13 +1,15 @@
-from src.schemas.user import UserCreateSchema,UserLoginSchema,UserUpdateSchema
+from src.schemas.user import UserCreateSchema,UserLoginSchema,UserUpdateSchema,EmailSchema,VerifySchema,ResetPasswordSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from src.models.user import UserModel
-from fastapi import HTTPException,status,Response,UploadFile
+from fastapi import HTTPException,status,Response,UploadFile,BackgroundTasks
 from pwdlib import PasswordHash
 import jwt
 from datetime import datetime,timezone,timedelta
 from src.utils.settings import settings
 from src.services.profile_pic import upload_profile_pic,delete_profile_pic
+from src.services.codes import new_code,check_code
+from src.services.email import send_code,send_welcome
 
 password_hash = PasswordHash.recommended()
 
@@ -75,7 +77,41 @@ async def register(body:UserCreateSchema,db:AsyncSession):
         await db.rollback()
         raise
 
+    try:
+        await send_code(new_user.email, new_user.name, await new_code("verify", new_user.email), "verify")
+    except Exception as e:
+        print("Verification email failed:", e)
+
     return new_user
+
+
+async def get_user_by_email(email:str,db:AsyncSession):
+    result = await db.execute(select(UserModel).where(UserModel.email == email.lower()))
+    return result.scalars().first()
+
+
+def give_token(user:UserModel,response:Response):
+    token = create_token(user.id)
+    response.set_cookie(
+        key="token",
+        value=token,
+        httponly=True,
+        samesite="none",
+        secure=False,
+        max_age=settings.EXP_TIME * 60
+    )
+    return {"token":token,"token_type":"bearer"}
+
+
+async def email_code(user:UserModel,purpose:str):
+    try:
+        await send_code(user.email, user.name, await new_code(purpose, user.email), purpose)
+    except Exception as e:
+        print("Code email failed:", e)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not send the email, please try again"
+        )
 
 
 async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
@@ -94,19 +130,58 @@ async def login(body:UserLoginSchema,response:Response,db:AsyncSession):
             detail="Invalid Credentials"
         )
 
-    token = create_token(user.id)
+    if not user.is_verified:
+        await email_code(user,"verify")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please confirm your email first. We sent you a new code."
+        )
 
-    response.set_cookie(
-        key="token",
-        value=token,
-        httponly=True,
-        samesite="none",
-        secure=False,
-        max_age=settings.EXP_TIME * 60
-    )
+    return give_token(user,response)
 
 
-    return {"token":token,"token_type":"bearer"}
+async def verify_email(body:VerifySchema,response:Response,background:BackgroundTasks,db:AsyncSession):
+    user = await get_user_by_email(body.email,db)
+    if not user or not await check_code("verify",user.email,body.code):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The code is wrong or has expired"
+        )
+
+    if not user.is_verified:
+        user.is_verified = True
+        await db.commit()
+        background.add_task(send_welcome,user.email,user.name)
+
+    return give_token(user,response)
+
+
+async def resend_code(body:EmailSchema,db:AsyncSession):
+    user = await get_user_by_email(body.email,db)
+    if user and not user.is_verified:
+        await email_code(user,"verify")
+    return {"message":"If this email needs confirming, a new code is on its way"}
+
+
+async def forgot_password(body:EmailSchema,db:AsyncSession):
+    user = await get_user_by_email(body.email,db)
+    if user:
+        await email_code(user,"reset")
+    return {"message":"If this email has an account, a code is on its way"}
+
+
+async def reset_password(body:ResetPasswordSchema,db:AsyncSession):
+    user = await get_user_by_email(body.email,db)
+    if not user or not await check_code("reset",user.email,body.code):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The code is wrong or has expired"
+        )
+
+    user.password = get_hashed_password(body.password)
+    user.is_verified = True
+    await db.commit()
+    return {"message":"Password changed"}
 
 
 async def update_user(body:UserUpdateSchema,current_user:UserModel,db:AsyncSession):

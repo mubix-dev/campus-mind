@@ -21,14 +21,14 @@ services/
   daily_check_service.dart  joins the answers and phone data, and sends the day to the backend
 
 viewmodels/          state of the app (ChangeNotifier)
-  auth_viewmodel.dart      logged-in user: login, register, photo, personal details, goals, logout, delete
+  auth_viewmodel.dart      logged-in user: login, register, email code, forgot password, photo, details, goals, logout, delete
   daily_viewmodel.dart     the days (Home, History, Day screens), streak, 7-day average, the coach
   checkin_viewmodel.dart   the in-app daily check (when the notification is missed)
   settings_viewmodel.dart  theme and daily time, saved on the phone
   admin_viewmodel.dart     the statistics on the admin dashboard
 
 views/               one file per screen
-  splash, login, register, setup (3 steps), home_shell (tabs), home, history, checkin,
+  splash, login, register, verify (email code), forgot_password, setup (3 steps), home_shell (tabs), home, history, checkin,
   result (one day), goals, profile, settings, about, admin
 
 widgets/             pieces the screens are built from
@@ -92,7 +92,16 @@ Example, saving goals:
 | **Sheets** | `showModalBottomSheet`: personal details, photo source, *What does my score mean?*, privacy policy. |
 | **Central theme** | `theme.dart`. Colors are defined only here. Screens read `Theme.of(context)`. Light, dark or system is chosen in Settings. |
 | **Persistent storage** | Login token: `flutter_secure_storage` (encrypted). Theme, daily time and the last answers: `shared_preferences`. Users and days: PostgreSQL (Neon) through the API. Photos: Cloudinary. |
-| **APIs** | `/users` (register, login, me, details and goals, photo, delete), `/daily-logs` (save, list, coach), `/admin/stats`. |
+| **APIs** | `/users` (register, verify-email, resend-code, login, forgot-password, reset-password, me, details and goals, photo, delete), `/daily-logs` (save, list, coach), `/admin/stats`. |
+
+## Email: confirm, welcome, forgot password
+- **Sign up:** the server saves the account as not confirmed and emails a 6-digit code. The app opens *Confirm your email*.
+- **Confirm:** the right code (`POST /users/verify-email`) confirms the email, logs the student in and sends the **welcome email**.
+- **Login before confirming:** the server answers 403 and emails a new code. The app opens the code screen.
+- **Forgot password:** Login → *Forgot password?* → a code by email → the code and a new password (`POST /users/reset-password`).
+- Codes are kept in Redis for 15 minutes, work once, and allow 5 tries. An unknown email gets the same answer as a known one.
+- Emails go through **Brevo's HTTPS API**, because Render's free plan blocks the normal email (SMTP) ports.
+  Settings: `BREVO_API_KEY` and `MAIL_FROM`. Without a key (for example on the laptop), the email is printed in the backend log.
 
 ## The admin
 - A user's `role` is `student` or `admin`. Nobody can register as admin. In `backend/`: `uv run python make_admin.py EMAIL`.

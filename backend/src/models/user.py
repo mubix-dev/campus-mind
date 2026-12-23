@@ -1,4 +1,4 @@
-from sqlalchemy import String,Integer,Column,DateTime,CheckConstraint
+from sqlalchemy import String,Integer,Column,DateTime,CheckConstraint,Boolean
 from sqlalchemy.dialects.postgresql import JSONB
 from src.utils.db import Base
 from datetime import datetime
@@ -12,6 +12,7 @@ class UserModel(Base):
     password=Column(String,nullable=False)
     profile_pic_url=Column(String,nullable=True)
     created_at= Column(DateTime,default=datetime.now)
+    is_verified = Column(Boolean,nullable=False,server_default="false")
 
     role = Column(String,nullable=False,server_default="student")
     age = Column(Integer,nullable=True)

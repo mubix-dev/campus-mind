@@ -15,6 +15,16 @@ class UserLoginSchema(BaseModel):
     email:EmailStr
     password:str
 
+class EmailSchema(BaseModel):
+    email:EmailStr
+
+class VerifySchema(BaseModel):
+    email:EmailStr
+    code:str = Field(pattern=r"^\d{6}$")
+
+class ResetPasswordSchema(VerifySchema):
+    password:str = Field(min_length=8)
+
 class GoalsSchema(BaseModel):
     social_hours:   float = Field(default=3, ge=0, le=16)
     unlocks:        int   = Field(default=100, ge=0, le=400)
@@ -38,6 +48,7 @@ class UserOutputSchema(BaseModel):
     email:EmailStr
     profile_pic_url: str | None = None
     created_at:datetime
+    is_verified: bool
     role: str
     age: int | None = None
     gender: str | None = None

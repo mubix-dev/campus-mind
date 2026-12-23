@@ -1,5 +1,5 @@
-from fastapi import APIRouter,status,Depends,Response,UploadFile
-from src.schemas.user import UserCreateSchema,UserOutputSchema,UserLoginSchema,UserUpdateSchema
+from fastapi import APIRouter,status,Depends,Response,UploadFile,BackgroundTasks
+from src.schemas.user import UserCreateSchema,UserOutputSchema,UserLoginSchema,UserUpdateSchema,EmailSchema,VerifySchema,ResetPasswordSchema
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.utils.db import get_db
 from src.controllers import user
@@ -16,6 +16,22 @@ async def register(body:UserCreateSchema,db:AsyncSession=Depends(get_db)):
 @user_router.post("/login",status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limiter)])
 async def login(body:UserLoginSchema,response:Response,db:AsyncSession=Depends(get_db)):
     return await user.login(body,response,db)
+
+@user_router.post("/verify-email",status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limiter)])
+async def verify_email(body:VerifySchema,response:Response,background:BackgroundTasks,db:AsyncSession=Depends(get_db)):
+    return await user.verify_email(body,response,background,db)
+
+@user_router.post("/resend-code",status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limiter)])
+async def resend_code(body:EmailSchema,db:AsyncSession=Depends(get_db)):
+    return await user.resend_code(body,db)
+
+@user_router.post("/forgot-password",status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limiter)])
+async def forgot_password(body:EmailSchema,db:AsyncSession=Depends(get_db)):
+    return await user.forgot_password(body,db)
+
+@user_router.post("/reset-password",status_code=status.HTTP_200_OK,dependencies=[Depends(rate_limiter)])
+async def reset_password(body:ResetPasswordSchema,db:AsyncSession=Depends(get_db)):
+    return await user.reset_password(body,db)
 
 @user_router.get("/me",response_model=UserOutputSchema, status_code=status.HTTP_200_OK)
 async def get_me(current_user:UserModel=Depends(is_authenticated)):

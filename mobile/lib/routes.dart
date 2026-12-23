@@ -6,6 +6,7 @@ import 'viewmodels/settings_viewmodel.dart';
 import 'views/about_view.dart';
 import 'views/admin_view.dart';
 import 'views/checkin_view.dart';
+import 'views/forgot_password_view.dart';
 import 'views/goals_view.dart';
 import 'views/home_shell.dart';
 import 'views/login_view.dart';
@@ -14,6 +15,7 @@ import 'views/result_view.dart';
 import 'views/settings_view.dart';
 import 'views/setup_view.dart';
 import 'views/splash_view.dart';
+import 'views/verify_view.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 
@@ -29,6 +31,8 @@ class Routes {
   static const about = '/about';
   static const goals = '/goals';
   static const admin = '/admin';
+  static const verify = '/verify';
+  static const forgot = '/forgot';
 
   static String afterLogin(BuildContext context) {
     final user = context.read<AuthViewModel>().user;
@@ -50,5 +54,7 @@ class Routes {
     about: (context) => const AboutView(),
     goals: (context) => const GoalsView(),
     admin: (context) => const AdminView(),
+    verify: (context) => VerifyView(email: ModalRoute.of(context)!.settings.arguments as String),
+    forgot: (context) => ForgotPasswordView(email: ModalRoute.of(context)!.settings.arguments as String? ?? ''),
   };
 }

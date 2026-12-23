@@ -43,7 +43,19 @@ class ApiService {
 
   Future<void> register(String name, String email, String password) async {
     await _dio.post('/users/register', data: {'name': name, 'email': email, 'password': password});
-    await login(email, password);
+  }
+
+  Future<void> verifyEmail(String email, String code) async {
+    final res = await _dio.post('/users/verify-email', data: {'email': email, 'code': code});
+    await _storage.write(key: 'token', value: res.data['token']);
+  }
+
+  Future<void> resendCode(String email) => _dio.post('/users/resend-code', data: {'email': email});
+
+  Future<void> forgotPassword(String email) => _dio.post('/users/forgot-password', data: {'email': email});
+
+  Future<void> resetPassword(String email, String code, String password) {
+    return _dio.post('/users/reset-password', data: {'email': email, 'code': code, 'password': password});
   }
 
   Future<User> getMe() async {

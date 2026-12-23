@@ -62,7 +62,7 @@ class _RegisterViewState extends State<RegisterView> {
   Future<void> register() async {
     if (!formKey.currentState!.validate()) return;
     final ok = await context.read<AuthViewModel>().register(nameCtrl.text, emailCtrl.text, passwordCtrl.text);
-    if (ok && mounted) Navigator.pushNamedAndRemoveUntil(context, Routes.afterLogin(context), (route) => false);
+    if (ok && mounted) Navigator.pushReplacementNamed(context, Routes.verify, arguments: emailCtrl.text.trim());
   }
 
   @override
@@ -135,11 +135,12 @@ class _RegisterViewState extends State<RegisterView> {
                   validator: (value) => value != passwordCtrl.text ? 'Passwords do not match' : null,
                 ),
                 const SizedBox(height: 16),
-                Container(
-                  decoration: BoxDecoration(
-                    color: colors.surface,
+                Material(
+                  color: colors.surface,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: colors.outline),
+                    side: BorderSide(color: colors.outline),
                   ),
                   child: CheckboxListTile(
                     value: agreed,
@@ -160,8 +161,9 @@ class _RegisterViewState extends State<RegisterView> {
                   onPressed: agreed ? register : null,
                 ),
                 const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text('Already have an account?'),
                     TextButton(onPressed: () => Navigator.pop(context), child: const Text('Log in')),

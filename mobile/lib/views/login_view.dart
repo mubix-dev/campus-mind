@@ -34,8 +34,14 @@ class _LoginViewState extends State<LoginView> {
 
   Future<void> login() async {
     if (!formKey.currentState!.validate()) return;
-    final ok = await context.read<AuthViewModel>().login(emailCtrl.text, passwordCtrl.text);
-    if (ok && mounted) Navigator.pushNamedAndRemoveUntil(context, Routes.afterLogin(context), (route) => false);
+    final auth = context.read<AuthViewModel>();
+    final ok = await auth.login(emailCtrl.text, passwordCtrl.text);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pushNamedAndRemoveUntil(context, Routes.afterLogin(context), (route) => false);
+    } else if (auth.unverifiedEmail != null) {
+      Navigator.pushNamed(context, Routes.verify, arguments: auth.unverifiedEmail);
+    }
   }
 
   @override
@@ -80,12 +86,20 @@ class _LoginViewState extends State<LoginView> {
                   ),
                   validator: (value) => value!.isEmpty ? 'Enter your password' : null,
                 ),
-                const SizedBox(height: 20),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pushNamed(context, Routes.forgot, arguments: emailCtrl.text.trim()),
+                    child: const Text('Forgot password?'),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 ErrorText(auth.error),
                 LoadingButton(label: 'Log in', loading: auth.isLoading, onPressed: login),
                 const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const Text('New to CampusMind?'),
                     TextButton(

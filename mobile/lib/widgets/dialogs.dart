@@ -113,6 +113,8 @@ void showPrivacySheet(BuildContext context) {
     'Your AI coach': 'To write your mission, today\'s habit numbers and your scores from the last 7 days are sent to '
         'Google Gemini. Your name, email, age, gender and country are not sent. '
         'If the AI is not available, a ready-made mission is shown instead.',
+    'Emails': 'Your sign-up code, the welcome email and password reset codes are sent through Brevo, '
+        'an email service. It receives only your name and email.',
     'What the admin sees': 'Only totals and averages, like how many people checked in today. '
         'Health numbers stay hidden until 5 or more people have data, and the same rule applies to each '
         'age group, gender and country. The admin never sees your name, email or your days.',
