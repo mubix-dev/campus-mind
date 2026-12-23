@@ -51,8 +51,12 @@ void runBackgroundJob() {
     if (estimated && await dailyCheck.isDone(end)) return true;
 
     try {
-      final log = await dailyCheck.send(end, estimated: estimated);
-      if (log != null) {
+      final saved = await dailyCheck.send(end, estimated: estimated);
+      if (saved != null) {
+        var log = saved;
+        try {
+          log = await api.getCoach(saved.id);
+        } catch (_) {}
         final logs = await api.getDailyLogs();
         await reminders.showScore(log, logs.length < 2 ? null : logs[0].score - logs[1].score);
       } else if (!estimated) {

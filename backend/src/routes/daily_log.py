@@ -25,3 +25,10 @@ async def list_all(days: int = Query(default=30, ge=1, le=365),
                    user: UserModel = Depends(is_authenticated),
                    db: AsyncSession = Depends(get_db)):
     return await daily_log.list_daily_logs(days, user, db)
+
+
+@daily_log_router.post("/{log_id}/coach", response_model=DailyLogOutputSchema)
+async def coach(log_id: int,
+                user: UserModel = Depends(is_authenticated),
+                db: AsyncSession = Depends(get_db)):
+    return await daily_log.get_coach(log_id, user, db)

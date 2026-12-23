@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../viewmodels/daily_viewmodel.dart';
 import '../viewmodels/settings_viewmodel.dart';
+import '../widgets/coach_card.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/habits_card.dart';
@@ -63,20 +64,28 @@ class HomeView extends StatelessWidget {
             const StartCheckInCard(),
             const SizedBox(height: 16),
           ],
-          if (vm.latest != null) HabitsCard(vm.latest!),
+          if (vm.latest != null) ...[
+            CoachCard(vm.latest!, key: ValueKey(vm.latest!.id)),
+            const SizedBox(height: 16),
+            HabitsCard(vm.latest!),
+          ],
 
           if (vm.logs.isNotEmpty) ...[
             const SizedBox(height: 16),
             Row(
               children: [
                 Expanded(
-                  child: StatTile(label: 'Days tracked', value: '${vm.logs.length}', onTap: () => onSelectTab(1)),
+                  child: StatTile(
+                    label: vm.streak == 1 ? 'Day streak' : 'Days streak',
+                    value: '${vm.streak}',
+                    onTap: () => onSelectTab(1),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: StatTile(
-                    label: 'Average score',
-                    value: vm.averageScore.toStringAsFixed(1),
+                    label: '7-day average',
+                    value: vm.weekAverage?.toStringAsFixed(1) ?? '–',
                     onTap: () => onSelectTab(1),
                   ),
                 ),
@@ -247,34 +256,6 @@ class WelcomeCard extends StatelessWidget {
               style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.label, required this.value, required this.onTap});
-  final String label;
-  final String value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, style: theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.primary)),
-              Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            ],
-          ),
         ),
       ),
     );

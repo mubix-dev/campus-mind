@@ -61,7 +61,7 @@ class _SplashViewState extends State<SplashView> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'AI-powered wellbeing check-in',
+              'Your daily habit coach',
               style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500),
             ),
             const Spacer(flex: 3),

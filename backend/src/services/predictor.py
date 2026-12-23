@@ -1,7 +1,6 @@
 from pathlib import Path
 import joblib
 import pandas as pd
-from src.schemas.assessment import AssessmentCreateSchema
 
 MODEL_PATH = Path(__file__).resolve().parents[2]/"ml"/"Mental_Health_Model.pkl"
 MODEL_VERSION = "1.1.0"
@@ -17,7 +16,7 @@ def load_model():
     model = joblib.load(MODEL_PATH)
     print("Model Loaded Successfully!")
 
-def predict_score(data:AssessmentCreateSchema) -> float:
+def predict_score(data) -> float:
     row = pd.DataFrame([{
         "Avg_Daily_Usage_Hours":   data.avg_daily_usage_hours,
         "Daily_Unlocks":           data.daily_unlocks,
@@ -31,7 +30,7 @@ def predict_score(data:AssessmentCreateSchema) -> float:
     score = max(1.0, min(10.0, score))
     return round(score, 1)
 
-def get_band(score: float, data: AssessmentCreateSchema) -> str:
+def get_band(score: float, data) -> str:
     red_flag = (
         data.stress_level == "Very High"
         and (data.sleep_hours_per_night < 5 or data.avg_daily_usage_hours >= 8)

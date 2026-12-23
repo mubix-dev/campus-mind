@@ -109,7 +109,13 @@ void showPrivacySheet(BuildContext context) {
     'What we store': 'Your name, email, password (stored hashed, so nobody can read it), optional profile photo, '
         'your age, gender and country, your daily answers and scores, and two totals from your phone: '
         'hours on social media and number of unlocks.',
-    'Why': 'Only to show your score, your history and your personal tips. Nothing is sold or shared for ads.',
+    'Why': 'Only to show your score, your history and your daily mission. Nothing is sold or shared for ads.',
+    'Your AI coach': 'To write your mission, your habit numbers and scores from the last 7 days are sent to '
+        'Google Gemini. Your name, email, age, gender and country are not sent. '
+        'If the AI is not available, a ready-made mission is shown instead.',
+    'What the admin sees': 'Only totals and averages, like how many people checked in today. '
+        'Health numbers stay hidden until 5 or more people have data, and the same rule applies to each '
+        'age group, gender and country. The admin never sees your name, email or your days.',
     'What we never read': 'Your messages, your photos, or what you do inside other apps. '
         'The time for each app stays on your phone. Only the total is sent.',
     'Your control': 'Export your data or delete your account and all your data any time from Profile.',

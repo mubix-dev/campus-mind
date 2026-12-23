@@ -167,6 +167,7 @@ class ProfileView extends StatelessWidget {
                 onTap: () => changeTime(context),
               ),
               MenuTile('Personal details', onTap: () => editDetails(context)),
+              MenuTile('My goals', onTap: () => Navigator.pushNamed(context, Routes.goals)),
               CheckboxListTile(
                 title: const Text('Dark mode'),
                 value: isDark,

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'locator.dart';
 import 'routes.dart';
 import 'theme.dart';
+import 'viewmodels/admin_viewmodel.dart';
 import 'viewmodels/auth_viewmodel.dart';
 import 'viewmodels/checkin_viewmodel.dart';
 import 'viewmodels/daily_viewmodel.dart';
@@ -21,6 +22,7 @@ void main() async {
         ChangeNotifierProvider.value(value: locator<DailyViewModel>()),
         ChangeNotifierProvider.value(value: locator<CheckInViewModel>()),
         ChangeNotifierProvider.value(value: locator<SettingsViewModel>()),
+        ChangeNotifierProvider.value(value: locator<AdminViewModel>()),
       ],
       child: const CampusMindApp(),
     ),

@@ -82,7 +82,11 @@ class _SetupViewState extends State<SetupView> {
         title: Text('How often you unlock your phone'),
       ),
       const SizedBox(height: 8),
-      Text('Only these two totals leave your phone. It never reads your messages or what you look at.', style: muted),
+      Text(
+        'Only these two totals leave your phone. It never reads your messages or what you look at. '
+        'The admin of CampusMind only sees totals for groups of 5 or more people, never you.',
+        style: muted,
+      ),
       const SizedBox(height: 20),
       OutlinedButton.icon(
         onPressed: allowed ? null : context.read<DailyViewModel>().askUsageAccess,

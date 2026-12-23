@@ -5,6 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.models.daily_log import DailyLogModel
 from src.models.user import UserModel
 from src.schemas.daily_log import DailyLogCreateSchema
+from src.schemas.user import GoalsSchema
+from src.services.coach import build_coach
 from src.services.predictor import predict_score, get_band
 
 
@@ -46,3 +48,25 @@ async def list_daily_logs(days: int, user: UserModel, db: AsyncSession):
         .order_by(DailyLogModel.date.desc())
     )
     return result.scalars().all()
+
+
+async def get_coach(log_id: int, user: UserModel, db: AsyncSession):
+    log = await db.get(DailyLogModel, log_id)
+    if not log or log.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Day not found")
+    if log.coach:
+        return log
+
+    result = await db.execute(
+        select(DailyLogModel)
+        .where(DailyLogModel.user_id == user.id)
+        .where(DailyLogModel.date < log.date)
+        .where(DailyLogModel.date > log.date - timedelta(days=7))
+        .order_by(DailyLogModel.date.desc())
+    )
+    goals = GoalsSchema(**(user.goals or {})).model_dump()
+    log.coach = await build_coach(log, result.scalars().all(), goals)
+
+    await db.commit()
+    await db.refresh(log)
+    return log

@@ -76,7 +76,7 @@ class ReminderService {
   }
 
   Future<void> showScore(DailyLog log, double? change) {
-    var text = 'Tap to see your day.';
+    var text = log.coach == null ? 'Tap to see your day.' : 'Your mission: ${log.coach!.mission}';
     if (change != null) text = '${change >= 0 ? '+' : ''}${change.toStringAsFixed(1)} since last time. $text';
     if (log.band == 'at_risk') text = 'It looks like a hard day. Support is one tap away.';
     return showMessage("Today's score: ${log.score.toStringAsFixed(1)} / 10", text, private: true);

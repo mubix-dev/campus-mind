@@ -18,6 +18,15 @@ class TrendChart extends StatelessWidget {
     final showDateEvery = (items.length / 4).ceil();
 
     final change = items.last.score - items.first.score;
+
+    double weekAverage(DailyLog day) {
+      final week = [
+        for (final item in items)
+          if (!item.date.isAfter(day.date) && day.date.difference(item.date).inDays < 7) item.score,
+      ];
+      return week.reduce((a, b) => a + b) / week.length;
+    }
+
     final up = change >= 0;
 
     return Card(
@@ -27,7 +36,7 @@ class TrendChart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 8, bottom: 16),
+              padding: const EdgeInsets.only(left: 8, bottom: 4),
               child: Row(
                 children: [
                   Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
@@ -40,6 +49,10 @@ class TrendChart extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 8, bottom: 16),
+              child: Text('Solid line: daily score · Dashed line: 7-day average', style: muted),
             ),
             SizedBox(
               height: 200,
@@ -92,6 +105,15 @@ class TrendChart extends StatelessWidget {
                         ),
                       ),
                       belowBarData: BarAreaData(show: true, color: lineColor.withValues(alpha: 0.12)),
+                    ),
+                    LineChartBarData(
+                      spots: [for (var i = 0; i < items.length; i++) FlSpot(i.toDouble(), weekAverage(items[i]))],
+                      isCurved: true,
+                      preventCurveOverShooting: true,
+                      color: theme.colorScheme.onSurfaceVariant,
+                      barWidth: 2,
+                      dashArray: [6, 4],
+                      dotData: const FlDotData(show: false),
                     ),
                   ],
                 ),

@@ -2,8 +2,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from src.utils.db import Base,engine
 from src.routes.user import user_router
-from src.routes.assessment import assessment_router
 from src.routes.daily_log import daily_log_router
+from src.routes.admin import admin_router
 from src.routes.health import health_router
 from src.utils.redis import redis_client
 from src.services.predictor import load_model
@@ -23,8 +23,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="CampusMind", lifespan=lifespan)
 
 app.include_router(user_router,prefix="/api/v1")
-app.include_router(assessment_router,prefix="/api/v1")
 app.include_router(daily_log_router,prefix="/api/v1")
+app.include_router(admin_router,prefix="/api/v1")
 app.include_router(health_router,prefix="/api/v1")
 
 

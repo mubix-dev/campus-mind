@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../models.dart';
+
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
 
@@ -21,13 +23,20 @@ class AboutView extends StatelessWidget {
           Center(child: SvgPicture.asset('assets/images/campusmind_mark.svg', width: 72)),
           const SizedBox(height: 12),
           Text('CampusMind', textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
-          Text('Version 1.0.0', textAlign: TextAlign.center, style: TextStyle(color: muted)),
+          Text('Version $appVersion · Model $modelVersion', textAlign: TextAlign.center, style: TextStyle(color: muted)),
           const SizedBox(height: 20),
           const InfoCard(
             icon: Icons.psychology_outlined,
             title: 'What is CampusMind?',
-            text: 'A daily wellbeing check for students. Your phone measures your social media time and unlocks, '
+            text: 'A daily habit coach for students. Your phone measures your social media time and unlocks, '
                 'you answer four quick questions, and your score arrives as a notification.',
+          ),
+          const InfoCard(
+            icon: Icons.flag_outlined,
+            title: 'Your daily mission',
+            text: 'Each day the app checks which of your missed goals would raise your score the most, '
+                'and makes that your mission. The AI coach writes it in friendly words. '
+                'The next day, your data shows if you did it.',
           ),
           const InfoCard(
             icon: Icons.insights_outlined,
@@ -39,8 +48,13 @@ class AboutView extends StatelessWidget {
           const InfoCard(
             icon: Icons.lock_outline,
             title: 'Your privacy',
-            text: 'Your days are linked only to your account. You can delete your account and all '
-                'your data at any time from the Profile tab.',
+            text: 'Your days are linked only to your account. The admin only sees totals for groups of 5 or more '
+                'people. You can delete your account and all your data at any time from the Profile tab.',
+          ),
+          TextButton.icon(
+            onPressed: () => showPrivacySheet(context),
+            icon: const Icon(Icons.lock_outline),
+            label: const Text('Read the privacy policy'),
           ),
           TextButton.icon(
             onPressed: () => showBandInfoSheet(context),

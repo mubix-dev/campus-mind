@@ -1,6 +1,9 @@
 import datetime as dt
+from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
-from src.schemas.assessment import Band, StressLevel
+
+StressLevel = Literal["Low", "Medium", "High", "Very High"]
+Band        = Literal["good", "moderate", "at_risk"]
 
 
 class DailyLogCreateSchema(BaseModel):

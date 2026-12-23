@@ -13,6 +13,7 @@ class DailyViewModel extends ChangeNotifier {
   bool loaded = false;
   String? error;
   bool usageAccess = true;
+  final coachLoading = <int>{};
 
   DailyLog? get latest => logs.isEmpty ? null : logs.first;
 
@@ -20,13 +21,36 @@ class DailyViewModel extends ChangeNotifier {
 
   double? get changeFromLast => logs.length < 2 ? null : logs[0].score - logs[1].score;
 
-  double get averageScore {
-    if (logs.isEmpty) return 0;
-    var total = 0.0;
+  double? get weekAverage {
+    final week = [for (final log in logs) if (DateTime.now().difference(log.date).inDays < 7) log.score];
+    if (week.isEmpty) return null;
+    return week.reduce((a, b) => a + b) / week.length;
+  }
+
+  int get streak {
+    final now = DateTime.now();
+    var day = DateTime(now.year, now.month, checkedToday ? now.day : now.day - 1);
+    var count = 0;
     for (final log in logs) {
-      total += log.score;
+      if (log.date.isBefore(day)) break;
+      if (log.date == day) {
+        count++;
+        day = DateTime(day.year, day.month, day.day - 1);
+      }
     }
-    return total / logs.length;
+    return count;
+  }
+
+  Future<void> loadCoach(DailyLog log) async {
+    if (log.coach != null || coachLoading.contains(log.id)) return;
+    coachLoading.add(log.id);
+    notifyListeners();
+    try {
+      final updated = await api.getCoach(log.id);
+      logs = [for (final item in logs) item.id == updated.id ? updated : item];
+    } catch (_) {}
+    coachLoading.remove(log.id);
+    notifyListeners();
   }
 
   Future<void> load() async {

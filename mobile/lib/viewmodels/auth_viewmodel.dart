@@ -49,6 +49,12 @@ class AuthViewModel extends ChangeNotifier {
     });
   }
 
+  Future<bool> updateGoals(Map<String, num> goals) {
+    return _run(() async {
+      user = await api.updateProfile(PersonalDetails(user), goals);
+    });
+  }
+
   Future<bool> deleteAccount() {
     return _run(() async {
       await api.deleteAccount();

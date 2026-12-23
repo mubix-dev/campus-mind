@@ -86,6 +86,16 @@ class ApiService {
     return DailyLog.fromJson(res.data);
   }
 
+  Future<DailyLog> getCoach(int id) async {
+    final res = await _dio.post('/daily-logs/$id/coach');
+    return DailyLog.fromJson(res.data);
+  }
+
+  Future<Map<String, dynamic>> getAdminStats() async {
+    final res = await _dio.get('/admin/stats');
+    return res.data;
+  }
+
   Future<List<DailyLog>> getDailyLogs() async {
     final res = await _dio.get('/daily-logs', queryParameters: {'days': 365});
     return (res.data as List).map((json) => DailyLog.fromJson(json)).toList();

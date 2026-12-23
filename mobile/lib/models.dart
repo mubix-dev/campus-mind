@@ -1,4 +1,4 @@
-const appVersion = '1.0';
+const appVersion = '2.0';
 const modelVersion = '1.1.0';
 
 class User {
@@ -11,6 +11,7 @@ class User {
   final String? gender;
   final String? country;
   final Map<String, dynamic> goals;
+  final String role;
 
   User.fromJson(Map<String, dynamic> json)
       : id = json['id'],
@@ -21,7 +22,10 @@ class User {
         age = json['age'],
         gender = json['gender'],
         country = json['country'],
-        goals = json['goals'] ?? {};
+        goals = json['goals'] ?? {},
+        role = json['role'] ?? 'student';
+
+  bool get isAdmin => role == 'admin';
 
   String get firstName => name.split(' ').first;
 
@@ -55,6 +59,7 @@ class DailyLog {
   final double sleepHours;
   final double studyHours;
   final double activityHours;
+  final Coach? coach;
 
   DailyLog.fromJson(Map<String, dynamic> json)
       : id = json['id'],
@@ -67,8 +72,57 @@ class DailyLog {
         stressLevel = json['stress_level'],
         sleepHours = (json['sleep_hours_per_night'] as num).toDouble(),
         studyHours = (json['study_hours'] as num).toDouble(),
-        activityHours = (json['physical_activity_hours'] as num).toDouble();
+        activityHours = (json['physical_activity_hours'] as num).toDouble(),
+        coach = json['coach'] == null ? null : Coach.fromJson(json['coach']);
 }
+
+class Coach {
+  final String mission;
+  final String message;
+  final bool? previousDone;
+
+  Coach.fromJson(Map<String, dynamic> json)
+      : mission = json['mission'],
+        message = json['message'],
+        previousDone = json['previous_done'];
+}
+
+class Habit {
+  const Habit(this.key, this.label, this.unit,
+      {required this.goal, this.min = 0, required this.max, this.step = 0.5, this.atMost = false});
+  final String key;
+  final String label;
+  final String unit;
+  final double goal;
+  final double min;
+  final double max;
+  final double step;
+  final bool atMost;
+
+  double valueOf(DailyLog log) {
+    if (key == 'social_hours') return log.socialHours;
+    if (key == 'unlocks') return log.unlocks.toDouble();
+    if (key == 'sleep_hours') return log.sleepHours;
+    if (key == 'study_hours') return log.studyHours;
+    return log.activityHours;
+  }
+
+  double goalOf(User? user) => (user?.goals[key] as num?)?.toDouble() ?? goal;
+
+  bool isMet(DailyLog log, User? user) => atMost ? valueOf(log) <= goalOf(user) : valueOf(log) >= goalOf(user);
+
+  String show(double value) => unit.isEmpty ? '${value.round()}' : '${formatNumber(value)} $unit';
+}
+
+const habits = [
+  Habit('sleep_hours', 'Sleep', 'h', goal: 7.5, min: 4, max: 10),
+  Habit('social_hours', 'Social media', 'h', goal: 3, max: 8, atMost: true),
+  Habit('unlocks', 'Unlocks', '', goal: 100, min: 20, max: 300, step: 10, atMost: true),
+  Habit('study_hours', 'Study', 'h', goal: 3, max: 10),
+  Habit('activity_hours', 'Activity', 'h', goal: 1, max: 4),
+];
+
+String formatNumber(double value) => value == value.roundToDouble() ? '${value.toInt()}' : value.toStringAsFixed(1);
 
 String bandLabel(String band) {
   if (band == 'good') return 'Doing well';

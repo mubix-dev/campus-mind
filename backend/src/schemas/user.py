@@ -1,6 +1,8 @@
 from pydantic import BaseModel,ConfigDict,Field,EmailStr
 from datetime import datetime
-from src.schemas.assessment import Gender
+from typing import Literal
+
+Gender = Literal["Male", "Female"]
 
 class UserCreateSchema(BaseModel):
 

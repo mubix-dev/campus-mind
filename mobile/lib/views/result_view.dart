@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../models.dart';
 import '../routes.dart';
 import '../viewmodels/daily_viewmodel.dart';
+import '../widgets/coach_card.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
@@ -51,6 +52,8 @@ class ResultView extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 ScoreGaugeCard(log),
+                const SizedBox(height: 16),
+                CoachCard(log),
                 const SizedBox(height: 16),
                 HabitsCard(log),
                 const SizedBox(height: 16),
