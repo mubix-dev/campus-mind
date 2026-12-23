@@ -21,6 +21,8 @@ async def send_email(to: str, subject: str, html: str):
                 "htmlContent": html,
             },
         )
+        if response.is_error:
+            print("Brevo said:", response.text)
         response.raise_for_status()
 
 
