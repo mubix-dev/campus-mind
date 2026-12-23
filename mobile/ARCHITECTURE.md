@@ -99,7 +99,7 @@ Example, saving goals:
 - **Confirm:** the right code (`POST /users/verify-email`) confirms the email, logs the student in and sends the **welcome email**.
 - **Login before confirming:** the server answers 403 and emails a new code. The app opens the code screen.
 - **Forgot password:** Login → *Forgot password?* → a code by email → the code and a new password (`POST /users/reset-password`).
-- Codes are kept in Redis for 15 minutes, work once, and allow 5 tries. An unknown email gets the same answer as a known one.
+- Codes are kept in Redis for 15 minutes, work once, and allow 5 tries. Forgot password with an unknown email shows *"No user found with this email"* and sends nothing.
 - Emails go through **Brevo's HTTPS API**, because Render's free plan blocks the normal email (SMTP) ports.
   Settings: `BREVO_API_KEY` and `MAIL_FROM`. Without a key (for example on the laptop), the email is printed in the backend log.
 

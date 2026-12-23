@@ -63,7 +63,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
         children: [
           Text(
             codeSent
-                ? 'If this email has an account, we sent it a 6-digit code. Enter it and choose a new password.'
+                ? 'We sent a 6-digit code to ${emailCtrl.text.trim()}. Enter it and choose a new password.'
                 : 'Enter your email and we will send you a code to reset your password.',
             style: TextStyle(color: muted),
           ),

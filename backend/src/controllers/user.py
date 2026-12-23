@@ -165,9 +165,13 @@ async def resend_code(body:EmailSchema,db:AsyncSession):
 
 async def forgot_password(body:EmailSchema,db:AsyncSession):
     user = await get_user_by_email(body.email,db)
-    if user:
-        await email_code(user,"reset")
-    return {"message":"If this email has an account, a code is on its way"}
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No user found with this email"
+        )
+    await email_code(user,"reset")
+    return {"message":"A code is on its way"}
 
 
 async def reset_password(body:ResetPasswordSchema,db:AsyncSession):
