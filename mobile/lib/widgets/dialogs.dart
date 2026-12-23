@@ -110,7 +110,7 @@ void showPrivacySheet(BuildContext context) {
         'your age, gender and country, your daily answers and scores, and two totals from your phone: '
         'hours on social media and number of unlocks.',
     'Why': 'Only to show your score, your history and your daily mission. Nothing is sold or shared for ads.',
-    'Your AI coach': 'To write your mission, your habit numbers and scores from the last 7 days are sent to '
+    'Your AI coach': 'To write your mission, today\'s habit numbers and your scores from the last 7 days are sent to '
         'Google Gemini. Your name, email, age, gender and country are not sent. '
         'If the AI is not available, a ready-made mission is shown instead.',
     'What the admin sees': 'Only totals and averages, like how many people checked in today. '

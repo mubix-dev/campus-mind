@@ -105,7 +105,7 @@ class ReminderService {
                 AndroidNotificationActionInput(
                   choices: question.choices.keys.toList(),
                   allowFreeFormInput: question.canType,
-                  label: 'Hours, like 1.5',
+                  label: question.canType ? 'Hours, like 1.5' : 'Answer',
                 ),
               ],
             ),

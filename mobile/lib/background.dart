@@ -64,9 +64,12 @@ void runBackgroundJob() {
       }
       return true;
     } on DioException catch (e) {
-      final serverIsDown = (e.response?.statusCode ?? 500) >= 500;
-      if (serverIsDown) return false;
-      await reminders.showMessage("Couldn't get your score", 'Open CampusMind and log in again.');
+      final code = e.response?.statusCode ?? 500;
+      if (code >= 500) return false;
+      await reminders.showMessage(
+        "Couldn't get your score",
+        code == 401 ? 'Open CampusMind and log in again.' : 'Open CampusMind to finish your daily check.',
+      );
       return true;
     }
   });

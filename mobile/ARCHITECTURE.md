@@ -50,7 +50,7 @@ widgets/             pieces the screens are built from
 2. The user taps an answer in the notification. `onNotificationAnswer()` in `background.dart` saves it and shows the next question.
 3. After the 4th answer, a background job (workmanager) reads the phone data and sends the day: `POST /daily-logs`.
 4. The backend predicts the score with the model. Then `POST /daily-logs/{id}/coach` picks the mission.
-5. The notification changes to *"Today's score: 6.8 / 10. Tomorrow: keep social media under 3 h."*
+5. The notification changes to *"Today's score: 6.8 / 10. Your mission: keep social media under 3 h tomorrow."*
 6. No answer within 2 hours: the same job sends the day with the last answers, marked **Estimated**.
 
 ## How the mission is chosen (backend `src/services/coach.py`)

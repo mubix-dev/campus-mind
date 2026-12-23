@@ -16,7 +16,7 @@ HABITS = {
 
 MISSIONS = {
     "social_hours":   "Keep social media under {goal:g} h tomorrow.",
-    "unlocks":        "Unlock your phone fewer than {goal:g} times tomorrow.",
+    "unlocks":        "Unlock your phone at most {goal:g} times tomorrow.",
     "sleep_hours":    "Sleep at least {goal:g} h tonight.",
     "study_hours":    "Study for {goal:g} h tomorrow.",
     "activity_hours": "Be active for {goal:g} h tomorrow. A walk counts.",

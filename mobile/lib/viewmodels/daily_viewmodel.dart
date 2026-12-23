@@ -17,7 +17,12 @@ class DailyViewModel extends ChangeNotifier {
 
   DailyLog? get latest => logs.isEmpty ? null : logs.first;
 
-  bool get checkedToday => latest != null && timeAgo(latest!.date) == 'today';
+  DateTime get today {
+    final now = DateTime.now().subtract(const Duration(hours: 4));
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  bool get checkedToday => latest != null && latest!.date == today;
 
   double? get changeFromLast => logs.length < 2 ? null : logs[0].score - logs[1].score;
 
@@ -28,8 +33,7 @@ class DailyViewModel extends ChangeNotifier {
   }
 
   int get streak {
-    final now = DateTime.now();
-    var day = DateTime(now.year, now.month, checkedToday ? now.day : now.day - 1);
+    var day = checkedToday ? today : DateTime(today.year, today.month, today.day - 1);
     var count = 0;
     for (final log in logs) {
       if (log.date.isBefore(day)) break;
