@@ -115,8 +115,8 @@ class _SetupViewState extends State<SetupView> {
       ),
       const SizedBox(height: 16),
       Text(
-        'If the question does not arrive: open your phone settings > Apps > CampusMind > Battery '
-        'and choose "No restrictions".',
+        'If the question does not arrive: open your phone settings > Apps > CampusMind. Under Battery, '
+        'choose "No restrictions". On Xiaomi, Redmi and POCO phones, also turn on "Autostart".',
         style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
     ];

@@ -28,6 +28,8 @@ class ReminderService {
 
   Future<void> scheduleDaily(TimeOfDay time) async {
     final question = dailyQuestions.first;
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final exact = await android?.canScheduleExactNotifications() ?? false;
     await _plugin.cancel(id: _oldWeeklyId);
     await _plugin.cancel(id: _dailyId);
     await _plugin.zonedSchedule(
@@ -36,7 +38,7 @@ class ReminderService {
       body: _hint(question),
       scheduledDate: tz.TZDateTime.from(_next(time.hour, time.minute), tz.UTC),
       matchDateTimeComponents: DateTimeComponents.time,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: _details(question),
     );
     await Workmanager().registerPeriodicTask(
