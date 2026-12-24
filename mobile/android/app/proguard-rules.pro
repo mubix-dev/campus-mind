@@ -1,5 +1,0 @@
--keep class io.flutter.plugins.sharedpreferences.** { *; }
--keep class kotlin.Unit { *; }
--keep interface kotlin.coroutines.Continuation { *; }
--keep interface kotlin.enums.EnumEntries { *; }
--keep class kotlin.jvm.internal.DefaultConstructorMarker { *; }
