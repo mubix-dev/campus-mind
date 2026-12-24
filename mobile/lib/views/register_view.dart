@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../routes.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/common_widgets.dart';
+import '../widgets/form_fields.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -18,7 +19,6 @@ class _RegisterViewState extends State<RegisterView> {
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
   final confirmCtrl = TextEditingController();
-  bool hidePassword = true;
   bool agreed = false;
 
   @override
@@ -38,8 +38,7 @@ class _RegisterViewState extends State<RegisterView> {
 
   bool get longEnough => passwordCtrl.text.length >= 8;
   bool get hasNumberOrSymbol => passwordCtrl.text.contains(RegExp(r'[0-9!@#$%^&*(),.?_\-]'));
-  bool get hasMixedCase =>
-      passwordCtrl.text.contains(RegExp('[A-Z]')) && passwordCtrl.text.contains(RegExp('[a-z]'));
+  bool get hasMixedCase => passwordCtrl.text.contains(RegExp('[A-Z]')) && passwordCtrl.text.contains(RegExp('[a-z]'));
   bool get veryLong => passwordCtrl.text.length >= 12;
 
   int passwordStrength() {
@@ -92,8 +91,7 @@ class _RegisterViewState extends State<RegisterView> {
                 const SizedBox(height: 16),
                 Text('Create your account', style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 6),
-                Text('Takes under a minute. We only ask for what the app needs.',
-                    style: theme.textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
+                const MutedText('Takes under a minute. We only ask for what the app needs.'),
                 const SizedBox(height: 28),
                 TextFormField(
                   controller: nameCtrl,
@@ -102,36 +100,23 @@ class _RegisterViewState extends State<RegisterView> {
                   validator: (value) => value!.trim().length < 4 ? 'Name must be at least 4 characters' : null,
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  controller: emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email', hintText: 'you@email.com'),
-                  validator: (value) => value!.contains('@') ? null : 'Enter a valid email',
-                ),
+                EmailField(controller: emailCtrl),
                 const SizedBox(height: 16),
-                TextFormField(
+                PasswordField(
                   controller: passwordCtrl,
-                  obscureText: hidePassword,
+                  hint: 'At least 8 characters',
                   onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    hintText: 'At least 8 characters',
-                    suffixIcon: IconButton(
-                      icon: Icon(hidePassword ? Icons.visibility_off : Icons.visibility, size: 20),
-                      onPressed: () => setState(() => hidePassword = !hidePassword),
-                    ),
-                  ),
                   validator: (value) => value!.length < 8 ? 'Password must be at least 8 characters' : null,
                 ),
                 const SizedBox(height: 10),
                 ProgressBars(filled: passwordStrength(), total: 4),
                 const SizedBox(height: 6),
-                Text(passwordHint(), style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                MutedText(passwordHint(), small: true),
                 const SizedBox(height: 16),
-                TextFormField(
+                PasswordField(
                   controller: confirmCtrl,
-                  obscureText: hidePassword,
-                  decoration: const InputDecoration(labelText: 'Confirm password', hintText: 'Repeat password'),
+                  label: 'Confirm password',
+                  hint: 'Repeat password',
                   validator: (value) => value != passwordCtrl.text ? 'Passwords do not match' : null,
                 ),
                 const SizedBox(height: 16),
@@ -155,11 +140,7 @@ class _RegisterViewState extends State<RegisterView> {
                 ),
                 const SizedBox(height: 20),
                 ErrorText(auth.error),
-                LoadingButton(
-                  label: 'Create account',
-                  loading: auth.isLoading,
-                  onPressed: agreed ? register : null,
-                ),
+                LoadingButton(label: 'Create account', loading: auth.isLoading, onPressed: agreed ? register : null),
                 const SizedBox(height: 16),
                 Wrap(
                   alignment: WrapAlignment.center,

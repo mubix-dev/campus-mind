@@ -45,8 +45,7 @@ class HelplineCard extends StatelessWidget {
                   children: [
                     Text(helplineName, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 2),
-                    Text('Free · confidential · $helplineHours',
-                        style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    const MutedText('Free · confidential · $helplineHours', small: true),
                   ],
                 ),
               ),
@@ -74,11 +73,7 @@ class HelplineCard extends StatelessWidget {
             child: FilledButton(onPressed: callHelpline, child: const Text('Call $helplineNumber')),
           ),
           const SizedBox(height: 10),
-          Text(
-            "An HEC × UNFPA × Prime Minister's Youth Programme initiative",
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-          ),
+          const MutedText("An HEC × UNFPA × Prime Minister's Youth Programme initiative", small: true, center: true),
         ],
       ),
     );

@@ -4,34 +4,35 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models.dart';
 import '../routes.dart';
 
-const apiBaseUrl = String.fromEnvironment(
-  'API_BASE_URL',
-  defaultValue: 'https://campus-mind-u5cg.onrender.com/api/v1',
-);
+const apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'https://campus-mind-u5cg.onrender.com/api/v1');
 
 class ApiService {
   final _storage = const FlutterSecureStorage();
-  final _dio = Dio(BaseOptions(
-    baseUrl: apiBaseUrl,
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 90),
-  ));
+  final _dio = Dio(
+    BaseOptions(
+      baseUrl: apiBaseUrl,
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 90),
+    ),
+  );
 
   ApiService() {
-    _dio.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        final token = await _storage.read(key: 'token');
-        if (token != null) options.headers['Authorization'] = 'Bearer $token';
-        handler.next(options);
-      },
-      onError: (error, handler) async {
-        if (error.response?.statusCode == 401 && !error.requestOptions.path.contains('login')) {
-          await _storage.delete(key: 'token');
-          navigatorKey.currentState?.pushNamedAndRemoveUntil(Routes.login, (route) => false);
-        }
-        handler.next(error);
-      },
-    ));
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final token = await _storage.read(key: 'token');
+          if (token != null) options.headers['Authorization'] = 'Bearer $token';
+          handler.next(options);
+        },
+        onError: (error, handler) async {
+          if (error.response?.statusCode == 401 && !error.requestOptions.path.contains('login')) {
+            await _storage.delete(key: 'token');
+            navigatorKey.currentState?.pushNamedAndRemoveUntil(Routes.login, (route) => false);
+          }
+          handler.next(error);
+        },
+      ),
+    );
   }
 
   Future<bool> hasToken() async => await _storage.read(key: 'token') != null;
@@ -82,12 +83,10 @@ class ApiService {
   }
 
   Future<User> updateProfile(PersonalDetails details, Map<String, dynamic> goals) async {
-    final res = await _dio.put('/users/me', data: {
-      'age': details.age,
-      'gender': details.gender,
-      'country': details.country,
-      'goals': goals,
-    });
+    final res = await _dio.put(
+      '/users/me',
+      data: {'age': details.age, 'gender': details.gender, 'country': details.country, 'goals': goals},
+    );
     return User.fromJson(res.data);
   }
 

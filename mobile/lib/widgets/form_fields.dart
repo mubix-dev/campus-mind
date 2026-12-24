@@ -93,7 +93,9 @@ class SliderField extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                ),
                 Text(valueText, style: theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary)),
               ],
             ),
@@ -113,10 +115,7 @@ class SliderField extends StatelessWidget {
                 Text(format(max), style: muted),
               ],
             ),
-            if (tip != null) ...[
-              const SizedBox(height: 6),
-              Text(tip!, style: muted),
-            ],
+            if (tip != null) ...[const SizedBox(height: 6), Text(tip!, style: muted)],
           ],
         ),
       ),
@@ -163,6 +162,83 @@ class PersonalDetailsFields extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+class EmailField extends StatelessWidget {
+  const EmailField({super.key, required this.controller, this.enabled = true});
+  final TextEditingController controller;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      enabled: enabled,
+      keyboardType: TextInputType.emailAddress,
+      decoration: const InputDecoration(labelText: 'Email', hintText: 'you@email.com'),
+      validator: (value) => value!.contains('@') ? null : 'Enter a valid email',
+    );
+  }
+}
+
+class PasswordField extends StatefulWidget {
+  const PasswordField({
+    super.key,
+    required this.controller,
+    this.label = 'Password',
+    this.hint,
+    this.validator,
+    this.onChanged,
+  });
+  final TextEditingController controller;
+  final String label;
+  final String? hint;
+  final FormFieldValidator<String>? validator;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool hidden = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: widget.controller,
+      obscureText: hidden,
+      onChanged: widget.onChanged,
+      validator: widget.validator,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        hintText: widget.hint,
+        suffixIcon: IconButton(
+          icon: Icon(hidden ? Icons.visibility_off : Icons.visibility, size: 20),
+          onPressed: () => setState(() => hidden = !hidden),
+        ),
+      ),
+    );
+  }
+}
+
+class CodeField extends StatelessWidget {
+  const CodeField({super.key, required this.controller, this.onSubmitted});
+  final TextEditingController controller;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      maxLength: 6,
+      textAlign: TextAlign.center,
+      style: const TextStyle(fontSize: 28, letterSpacing: 10, fontWeight: FontWeight.w700),
+      decoration: const InputDecoration(labelText: 'Code', counterText: ''),
+      onSubmitted: onSubmitted,
     );
   }
 }

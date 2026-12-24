@@ -46,7 +46,7 @@ class AppDrawer extends StatelessWidget {
               UserAvatar(user: user, radius: 32),
               const SizedBox(height: 12),
               Text(user?.name ?? '', style: theme.textTheme.titleMedium),
-              Text(user?.email ?? '', style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+              MutedText(user?.email ?? ''),
             ],
           ),
         ),

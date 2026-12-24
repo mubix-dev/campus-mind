@@ -78,14 +78,10 @@ class CheckInView extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
           if (usageAccess) ...[
-            Text(
-              'Your social media time and unlocks come from your phone.',
-              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
+            const MutedText('Your social media time and unlocks come from your phone.'),
             const SizedBox(height: 20),
           ],
-          for (final question in questions)
-            Padding(padding: const EdgeInsets.only(bottom: 18), child: question),
+          for (final question in questions) Padding(padding: const EdgeInsets.only(bottom: 18), child: question),
           ErrorText(vm.error),
           LoadingButton(label: 'Get my score', loading: vm.isLoading, onPressed: () => submit(context)),
         ],

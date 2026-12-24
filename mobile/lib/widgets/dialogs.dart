@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../models.dart';
@@ -79,16 +80,12 @@ void showInfoSheet(BuildContext context, String title, List<Widget> children) {
 }
 
 void showBandInfoSheet(BuildContext context) {
-  final theme = Theme.of(context);
-  final muted = theme.colorScheme.onSurfaceVariant;
-
   showInfoSheet(context, 'What does my score mean?', [
     const SizedBox(height: 8),
-    Text(
+    const MutedText(
       'A machine-learning model trained on student survey data looks at your social media hours, '
       'phone unlocks, study, physical activity, sleep and stress. '
       'It predicts a wellbeing score from 1 to 10, which falls in one of three bands:',
-      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
     ),
     const SizedBox(height: 16),
     for (final band in ['good', 'moderate', 'at_risk']) ...[
@@ -97,28 +94,30 @@ void showBandInfoSheet(BuildContext context) {
       Text(bandDescription(band)),
       const SizedBox(height: 16),
     ],
-    Text(
-      'CampusMind is a self-check tool, not a medical diagnosis.',
-      style: theme.textTheme.bodySmall?.copyWith(color: muted),
-    ),
+    const MutedText('CampusMind is a self-check tool, not a medical diagnosis.', small: true),
   ]);
 }
 
 void showPrivacySheet(BuildContext context) {
   const points = {
-    'What we store': 'Your name, email, password (stored hashed, so nobody can read it), optional profile photo, '
+    'What we store':
+        'Your name, email, password (stored hashed, so nobody can read it), optional profile photo, '
         'your age, gender and country, your daily answers and scores, and two totals from your phone: '
         'hours on social media and number of unlocks.',
     'Why': 'Only to show your score, your history and your daily mission. Nothing is sold or shared for ads.',
-    'Your AI coach': 'To write your mission, today\'s habit numbers and your scores from the last 7 days are sent to '
+    'Your AI coach':
+        'To write your mission, today\'s habit numbers and your scores from the last 7 days are sent to '
         'Google Gemini. Your name, email, age, gender and country are not sent. '
         'If the AI is not available, a ready-made mission is shown instead.',
-    'Emails': 'Your sign-up code, the welcome email and password reset codes are sent through Brevo, '
+    'Emails':
+        'Your sign-up code, the welcome email and password reset codes are sent through Brevo, '
         'an email service. It receives only your name and email.',
-    'What the admin sees': 'Only totals and averages, like how many people checked in today. '
+    'What the admin sees':
+        'Only totals and averages, like how many people checked in today. '
         'Health numbers stay hidden until 5 or more people have data, and the same rule applies to each '
         'age group, gender and country. The admin never sees your name, email or your days.',
-    'What we never read': 'Your messages, your photos, or what you do inside other apps. '
+    'What we never read':
+        'Your messages, your photos, or what you do inside other apps. '
         'The time for each app stays on your phone. Only the total is sent.',
     'Your control': 'Export your data or delete your account and all your data any time from Profile.',
   };
@@ -132,4 +131,27 @@ void showPrivacySheet(BuildContext context) {
       const SizedBox(height: 14),
     ],
   ]);
+}
+
+Future<ImageSource?> showPhotoSourceSheet(BuildContext context) {
+  return showModalBottomSheet<ImageSource>(
+    context: context,
+    builder: (sheetContext) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: const Text('Take a photo'),
+            onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: const Text('Choose from gallery'),
+            onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+          ),
+        ],
+      ),
+    ),
+  );
 }

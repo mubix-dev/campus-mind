@@ -52,118 +52,159 @@ class AdminStats extends StatelessWidget {
   const AdminStats(this.stats, {super.key});
   final Map<String, dynamic> stats;
 
-  String percent(dynamic value) => value == null ? '–' : '$value%';
-
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    final users = stats['users'];
-    final use = stats['use'];
-    final health = stats['health'];
-    final system = stats['system'];
-
-    Widget row(String label, String value) {
-      return ListTile(dense: true, title: Text(label), trailing: Text(value, style: theme.textTheme.titleMedium));
-    }
-
-    Widget tiles(List<StatTile> items) {
-      return Row(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(width: 12),
-            Expanded(child: items[i]),
-          ],
-        ],
-      );
-    }
-
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
       children: [
         const SectionLabel('Users'),
-        tiles([
-          StatTile(label: 'Total', value: '${users['total']}'),
-          StatTile(label: 'New this week', value: '${users['new_this_week']}'),
-        ]),
-        const SizedBox(height: 12),
-        tiles([
-          StatTile(label: 'Checked in today', value: '${users['active_today']}'),
-          StatTile(label: 'Active in 7 days', value: '${users['active_week']}'),
-        ]),
-
+        UsersSection(stats['users']),
         const SectionLabel('Daily use'),
-        CheckinsChart(use['checkins_per_day']),
+        CheckinsChart(stats['use']['checkins_per_day']),
         Card(
           child: Column(
             children: [
-              row('Days that were estimated', percent(use['estimated_percent'])),
-              row('Still active after 7 days', percent(use['still_active_percent'])),
+              ValueRow('Days that were estimated', percent(stats['use']['estimated_percent'])),
+              ValueRow('Still active after 7 days', percent(stats['use']['still_active_percent'])),
             ],
           ),
         ),
-
         const SectionLabel('Health, last 30 days'),
-        if (health == null)
-          const Card(
-            child: ListTile(
-              leading: Icon(Icons.lock_outline),
-              title: Text('Hidden for now'),
-              subtitle: Text('Health numbers appear when 5 or more people have data, so no one can be recognised.'),
-            ),
-          )
-        else
-          Card(
-            child: Column(
-              children: [
-                row('Average score', '${health['average_score']} / 10'),
-                for (final band in ['good', 'moderate', 'at_risk'])
-                  row(bandLabel(band), percent(health['bands'][band])),
-                for (final habit in habits)
-                  row('Average ${habit.label.toLowerCase()}',
-                      habit.show((health['habits'][habit.key] as num).toDouble())),
-              ],
-            ),
-          ),
-
+        HealthSection(stats['health']),
         const SectionLabel('Groups'),
-        for (final group in [('age', 'Age'), ('gender', 'Gender'), ('country', 'Country')])
-          Card(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: Text(group.$2, style: theme.textTheme.titleMedium),
-                ),
-                for (final item in stats['groups'][group.$1])
-                  row(
-                    item['name'],
-                    item['users'] == null
-                        ? 'Not enough users'
-                        : '${item['users']} users · ${item['average_score'] == null ? 'no score yet' : 'avg ${item['average_score']}'}',
-                  ),
-              ],
-            ),
-          ),
-
+        GroupCard('Age', stats['groups']['age']),
+        GroupCard('Gender', stats['groups']['gender']),
+        GroupCard('Country', stats['groups']['country']),
         const SectionLabel('System'),
         Card(
           child: Column(
             children: [
-              row('Missions written by AI', '${system['ai_texts']}'),
-              row('Ready-made missions', '${system['ready_texts']}'),
-              row('Model version', '${system['model_version']}'),
+              ValueRow('Missions written by AI', '${stats['system']['ai_texts']}'),
+              ValueRow('Ready-made missions', '${stats['system']['ready_texts']}'),
+              ValueRow('Model version', '${stats['system']['model_version']}'),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        Text(
+        const MutedText(
           'Only totals are shown here. Names, emails and single days never reach this screen.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          small: true,
+          center: true,
         ),
       ],
+    );
+  }
+}
+
+String percent(dynamic value) => value == null ? '–' : '$value%';
+
+class ValueRow extends StatelessWidget {
+  const ValueRow(this.label, this.value, {super.key});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      title: Text(label),
+      trailing: Text(value, style: Theme.of(context).textTheme.titleMedium),
+    );
+  }
+}
+
+class UsersSection extends StatelessWidget {
+  const UsersSection(this.users, {super.key});
+  final Map<String, dynamic> users;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: StatTile(label: 'Total', value: '${users['total']}'),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: StatTile(label: 'New this week', value: '${users['new_this_week']}'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: StatTile(label: 'Checked in today', value: '${users['active_today']}'),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: StatTile(label: 'Active in 7 days', value: '${users['active_week']}'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class HealthSection extends StatelessWidget {
+  const HealthSection(this.health, {super.key});
+  final Map<String, dynamic>? health;
+
+  @override
+  Widget build(BuildContext context) {
+    final health = this.health;
+    if (health == null) {
+      return const Card(
+        child: ListTile(
+          leading: Icon(Icons.lock_outline),
+          title: Text('Hidden for now'),
+          subtitle: Text('Health numbers appear when 5 or more people have data, so no one can be recognised.'),
+        ),
+      );
+    }
+    return Card(
+      child: Column(
+        children: [
+          ValueRow('Average score', '${health['average_score']} / 10'),
+          for (final band in ['good', 'moderate', 'at_risk']) ValueRow(bandLabel(band), percent(health['bands'][band])),
+          for (final habit in habits)
+            ValueRow(
+              'Average ${habit.label.toLowerCase()}',
+              habit.show((health['habits'][habit.key] as num).toDouble()),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class GroupCard extends StatelessWidget {
+  const GroupCard(this.title, this.groups, {super.key});
+  final String title;
+  final List<dynamic> groups;
+
+  String describe(dynamic group) {
+    if (group['users'] == null) return 'Not enough users';
+    final score = group['average_score'] == null ? 'no score yet' : 'avg ${group['average_score']}';
+    return '${group['users']} users · $score';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          for (final group in groups) ValueRow(group['name'], describe(group)),
+        ],
+      ),
     );
   }
 }

@@ -31,8 +31,16 @@ class SettingsView extends StatelessWidget {
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
                       segments: const [
-                        ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto), label: Text('System')),
-                        ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined), label: Text('Light')),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto),
+                          label: Text('System'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode_outlined),
+                          label: Text('Light'),
+                        ),
                         ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined), label: Text('Dark')),
                       ],
                       selected: {settings.themeMode},
@@ -40,10 +48,7 @@ class SettingsView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(
-                    'Saved on this phone, so it stays the same next time you open the app.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                  ),
+                  const MutedText('Saved on this phone, so it stays the same next time you open the app.', small: true),
                 ],
               ),
             ),
@@ -52,11 +57,7 @@ class SettingsView extends StatelessWidget {
           Card(
             child: Column(
               children: [
-                const ListTile(
-                  leading: Icon(Icons.dns_outlined),
-                  title: Text('Server'),
-                  subtitle: Text(apiBaseUrl),
-                ),
+                const ListTile(leading: Icon(Icons.dns_outlined), title: Text('Server'), subtitle: Text(apiBaseUrl)),
                 MenuTile(
                   'About & help',
                   icon: Icons.help_outline,

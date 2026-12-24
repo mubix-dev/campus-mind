@@ -66,78 +66,18 @@ class _SetupViewState extends State<SetupView> {
     if (picked != null) setState(() => time = picked);
   }
 
-  List<Widget> phoneAccess(bool allowed) {
-    final muted = TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant);
-    return [
-      const Text('CampusMind reads two numbers from your phone, so you never have to type them:'),
-      const SizedBox(height: 16),
-      const ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: IconBox(Icons.smartphone_outlined),
-        title: Text('Time on social media apps'),
-      ),
-      const ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: IconBox(Icons.lock_open_outlined),
-        title: Text('How often you unlock your phone'),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        'Only these two totals leave your phone. It never reads your messages or what you look at. '
-        'The admin of CampusMind only sees totals for groups of 5 or more people, never you.',
-        style: muted,
-      ),
-      const SizedBox(height: 20),
-      OutlinedButton.icon(
-        onPressed: allowed ? null : context.read<DailyViewModel>().askUsageAccess,
-        icon: Icon(allowed ? Icons.check_circle_outline : Icons.settings_outlined),
-        label: Text(allowed ? 'Access is on' : 'Turn on access'),
-      ),
-      if (!allowed) ...[
-        const SizedBox(height: 16),
-        Text(
-          'Is the switch blocked? Open your phone settings > Apps > CampusMind, tap the three dots '
-          'and choose "Allow restricted settings". Then try again.',
-          style: muted,
-        ),
-      ],
-    ];
-  }
-
-  List<Widget> dailyTime() {
-    return [
-      const Text('At this time every day, a notification asks four quick questions: stress, sleep, study and activity. '
-          'Then your score appears in the same notification.'),
-      const SizedBox(height: 20),
-      Card(
-        child: ListTile(
-          leading: const IconBox(Icons.notifications_outlined),
-          title: const Text('Ask me every day at'),
-          trailing: Text(time.format(context), style: Theme.of(context).textTheme.titleLarge),
-          onTap: pickTime,
-        ),
-      ),
-      const SizedBox(height: 16),
-      Text(
-        'If the question does not arrive: open your phone settings > Apps > CampusMind. Under Battery, '
-        'choose "No restrictions". On Xiaomi, Redmi and POCO phones, also turn on "Autostart".',
-        style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-      ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
     final loading = context.watch<AuthViewModel>().isLoading;
     final allowed = context.watch<DailyViewModel>().usageAccess;
 
-    List<Widget> content;
+    Widget content;
     if (step == 0) {
-      content = [PersonalDetailsFields(details: details, onChanged: () => setState(() {}))];
+      content = PersonalDetailsFields(details: details, onChanged: () => setState(() {}));
     } else if (step == 1) {
-      content = phoneAccess(allowed);
+      content = PhoneAccessStep(allowed: allowed);
     } else {
-      content = dailyTime();
+      content = DailyTimeStep(time: time, onPick: pickTime);
     }
 
     return Scaffold(
@@ -159,7 +99,7 @@ class _SetupViewState extends State<SetupView> {
         children: [
           Text(titles[step], style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 20),
-          ...content,
+          content,
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -168,7 +108,9 @@ class _SetupViewState extends State<SetupView> {
           child: Row(
             children: [
               if (step > 0) ...[
-                Expanded(child: OutlinedButton(onPressed: () => setState(() => step--), child: const Text('Back'))),
+                Expanded(
+                  child: OutlinedButton(onPressed: () => setState(() => step--), child: const Text('Back')),
+                ),
                 const SizedBox(width: 12),
               ],
               Expanded(
@@ -183,6 +125,83 @@ class _SetupViewState extends State<SetupView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class PhoneAccessStep extends StatelessWidget {
+  const PhoneAccessStep({super.key, required this.allowed});
+  final bool allowed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('CampusMind reads two numbers from your phone, so you never have to type them:'),
+        const SizedBox(height: 16),
+        const ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: IconBox(Icons.smartphone_outlined),
+          title: Text('Time on social media apps'),
+        ),
+        const ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: IconBox(Icons.lock_open_outlined),
+          title: Text('How often you unlock your phone'),
+        ),
+        const SizedBox(height: 8),
+        const MutedText(
+          'Only these two totals leave your phone. It never reads your messages or what you look at. '
+          'The admin of CampusMind only sees totals for groups of 5 or more people, never you.',
+        ),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          onPressed: allowed ? null : context.read<DailyViewModel>().askUsageAccess,
+          icon: Icon(allowed ? Icons.check_circle_outline : Icons.settings_outlined),
+          label: Text(allowed ? 'Access is on' : 'Turn on access'),
+        ),
+        if (!allowed) ...[
+          const SizedBox(height: 16),
+          const MutedText(
+            'Is the switch blocked? Open your phone settings > Apps > CampusMind, tap the three dots '
+            'and choose "Allow restricted settings". Then try again.',
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class DailyTimeStep extends StatelessWidget {
+  const DailyTimeStep({super.key, required this.time, required this.onPick});
+  final TimeOfDay time;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'At this time every day, a notification asks four quick questions: stress, sleep, study and activity. '
+          'Then your score appears in the same notification.',
+        ),
+        const SizedBox(height: 20),
+        Card(
+          child: ListTile(
+            leading: const IconBox(Icons.notifications_outlined),
+            title: const Text('Ask me every day at'),
+            trailing: Text(time.format(context), style: Theme.of(context).textTheme.titleLarge),
+            onTap: onPick,
+          ),
+        ),
+        const SizedBox(height: 16),
+        const MutedText(
+          'If the question does not arrive: open your phone settings > Apps > CampusMind. Under Battery, '
+          'choose "No restrictions". On Xiaomi, Redmi and POCO phones, also turn on "Autostart".',
+        ),
+      ],
     );
   }
 }

@@ -13,9 +13,6 @@ class ScoreGaugeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 18),
@@ -33,17 +30,14 @@ class ScoreGaugeCard extends StatelessWidget {
                       log.score.toStringAsFixed(1),
                       style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, height: 1),
                     ),
-                    Text('out of 10', style: TextStyle(color: muted)),
+                    const MutedText('out of 10'),
                   ],
                 ),
               ),
             ),
             BandChip(log.band),
             const SizedBox(height: 10),
-            Text(
-              DateFormat('EEEE, d MMM').format(log.date) + (log.estimated ? ' · Estimated' : ''),
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            ),
+            MutedText(DateFormat('EEEE, d MMM').format(log.date) + (log.estimated ? ' · Estimated' : ''), small: true),
           ],
         ),
       ),

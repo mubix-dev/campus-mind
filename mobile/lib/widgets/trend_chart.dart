@@ -42,10 +42,7 @@ class TrendChart extends StatelessWidget {
                   Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
                   Text(
                     '${up ? '▲' : '▼'} ${change.abs().toStringAsFixed(1)} overall',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: up ? AppColors.good : AppColors.atRisk,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: up ? AppColors.good : AppColors.atRisk),
                   ),
                 ],
               ),

@@ -19,35 +19,21 @@ class HomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthViewModel>().user;
     final vm = context.watch<DailyViewModel>();
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
 
     return RefreshIndicator(
       onRefresh: vm.load,
       child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(DateFormat('EEEE, d MMM').format(DateTime.now()), style: TextStyle(color: muted)),
-                    const SizedBox(height: 2),
-                    Text('Hi, ${user?.firstName ?? 'there'}', style: theme.textTheme.headlineSmall),
-                  ],
-                ),
-              ),
-              GestureDetector(onTap: () => onSelectTab(2), child: UserAvatar(user: user, radius: 24)),
-            ],
-          ),
+          GreetingHeader(onAvatarTap: () => onSelectTab(2)),
           const SizedBox(height: 20),
 
           if (!vm.loaded)
-            const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+            const Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            )
           else if (vm.error != null && vm.logs.isEmpty)
             ErrorView(message: vm.error!, onRetry: vm.load)
           else if (vm.logs.isEmpty)
@@ -56,42 +42,15 @@ class HomeView extends StatelessWidget {
             const LatestDayCard(),
           const SizedBox(height: 16),
 
-          if (!vm.usageAccess) ...[
-            const UsageAccessCard(),
-            const SizedBox(height: 16),
-          ],
-          if (vm.loaded && !vm.checkedToday) ...[
-            const StartCheckInCard(),
-            const SizedBox(height: 16),
-          ],
+          if (!vm.usageAccess) ...[const UsageAccessCard(), const SizedBox(height: 16)],
+          if (vm.loaded && !vm.checkedToday) ...[const StartCheckInCard(), const SizedBox(height: 16)],
           if (vm.latest != null) ...[
             CoachCard(vm.latest!, key: ValueKey(vm.latest!.id)),
             const SizedBox(height: 16),
             HabitsCard(vm.latest!),
           ],
 
-          if (vm.logs.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: StatTile(
-                    label: vm.streak == 1 ? 'Day streak' : 'Days streak',
-                    value: '${vm.streak}',
-                    onTap: () => onSelectTab(1),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: StatTile(
-                    label: '7-day average',
-                    value: vm.weekAverage?.toStringAsFixed(1) ?? '–',
-                    onTap: () => onSelectTab(1),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          if (vm.logs.isNotEmpty) ...[const SizedBox(height: 16), StatsRow(onTap: () => onSelectTab(1))],
           const SizedBox(height: 8),
           Center(
             child: TextButton(
@@ -101,6 +60,55 @@ class HomeView extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class GreetingHeader extends StatelessWidget {
+  const GreetingHeader({super.key, required this.onAvatarTap});
+  final VoidCallback onAvatarTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthViewModel>().user;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              MutedText(DateFormat('EEEE, d MMM').format(DateTime.now())),
+              const SizedBox(height: 2),
+              Text('Hi, ${user?.firstName ?? 'there'}', style: Theme.of(context).textTheme.headlineSmall),
+            ],
+          ),
+        ),
+        GestureDetector(
+          onTap: onAvatarTap,
+          child: UserAvatar(user: user, radius: 24),
+        ),
+      ],
+    );
+  }
+}
+
+class StatsRow extends StatelessWidget {
+  const StatsRow({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<DailyViewModel>();
+    return Row(
+      children: [
+        Expanded(
+          child: StatTile(label: vm.streak == 1 ? 'Day streak' : 'Days streak', value: '${vm.streak}', onTap: onTap),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: StatTile(label: '7-day average', value: vm.weekAverage?.toStringAsFixed(1) ?? '–', onTap: onTap),
+        ),
+      ],
     );
   }
 }
@@ -130,12 +138,7 @@ class LatestDayCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      vm.checkedToday ? 'Today' : 'Last day · ${timeAgo(latest.date)}',
-                      style: TextStyle(color: muted),
-                    ),
-                  ),
+                  Expanded(child: MutedText(vm.checkedToday ? 'Today' : 'Last day · ${timeAgo(latest.date)}')),
                   BandChip(latest.band),
                 ],
               ),
@@ -148,15 +151,24 @@ class LatestDayCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w800, height: 1),
                   ),
                   Text('  / 10', style: theme.textTheme.titleMedium?.copyWith(color: muted)),
-                  const Spacer(),
-                  if (change != null) ...[
-                    Icon(up ? Icons.trending_up : Icons.trending_down, size: 18, color: changeColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${up ? '+' : ''}${change.toStringAsFixed(1)} vs last day',
-                      style: TextStyle(fontWeight: FontWeight.w700, color: changeColor),
+                  const SizedBox(width: 8),
+                  if (change != null)
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Icon(up ? Icons.trending_up : Icons.trending_down, size: 18, color: changeColor),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${up ? '+' : ''}${change.toStringAsFixed(1)} vs last day',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontWeight: FontWeight.w700, color: changeColor),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
                 ],
               ),
               const SizedBox(height: 14),
@@ -250,10 +262,9 @@ class WelcomeCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text('Welcome to CampusMind', style: theme.textTheme.titleLarge),
             const SizedBox(height: 6),
-            Text(
+            const MutedText(
               'Your phone measures your social media time and unlocks. You answer four quick questions a day '
               'and get a wellbeing score from 1 to 10.',
-              style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
             ),
           ],
         ),

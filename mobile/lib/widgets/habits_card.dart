@@ -5,6 +5,7 @@ import '../models.dart';
 import '../routes.dart';
 import '../theme.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import 'common_widgets.dart';
 
 const habitIcons = {
   'sleep_hours': Icons.bedtime_outlined,
@@ -21,73 +22,77 @@ class HabitsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.watch<AuthViewModel>().user;
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
     final met = habits.where((habit) => habit.isMet(log, user)).length;
 
-    Widget tile(IconData icon, String label, String value, bool? isMet) {
-      return Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    return TitledCard(
+      title: 'Habits',
+      trailing: MutedText('$met of ${habits.length} goals met'),
+      child: Column(
         children: [
-          Icon(icon, color: theme.colorScheme.primary),
-          const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              children: [
-                Text(value, style: theme.textTheme.titleMedium),
-                if (isMet != null) ...[
-                  const SizedBox(width: 4),
-                  Icon(isMet ? Icons.check_circle : Icons.cancel_outlined,
-                      size: 16, color: isMet ? AppColors.good : AppColors.atRisk),
-                ],
-              ],
-            ),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.1,
+            children: [
+              for (final habit in habits)
+                HabitTile(
+                  icon: habitIcons[habit.key]!,
+                  label: habit.label,
+                  value: habit.show(habit.valueOf(log)),
+                  met: habit.isMet(log, user),
+                ),
+              HabitTile(icon: Icons.mood_outlined, label: 'Stress', value: log.stressLevel),
+            ],
           ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => Navigator.pushNamed(context, Routes.goals),
+              child: const Text('Change goals'),
+            ),
           ),
         ],
-      );
-    }
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text('Habits', style: theme.textTheme.titleMedium)),
-                Text('$met of ${habits.length} goals met', style: TextStyle(color: muted)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              childAspectRatio: 1.1,
-              children: [
-                for (final habit in habits)
-                  tile(habitIcons[habit.key]!, habit.label, habit.show(habit.valueOf(log)), habit.isMet(log, user)),
-                tile(Icons.mood_outlined, 'Stress', log.stressLevel, null),
-              ],
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () => Navigator.pushNamed(context, Routes.goals),
-                child: const Text('Change goals'),
-              ),
-            ),
-          ],
-        ),
       ),
+    );
+  }
+}
+
+class HabitTile extends StatelessWidget {
+  const HabitTile({super.key, required this.icon, required this.label, required this.value, this.met});
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool? met;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, color: theme.colorScheme.primary),
+        const SizedBox(height: 6),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Text(value, style: theme.textTheme.titleMedium),
+              if (met != null) ...[
+                const SizedBox(width: 4),
+                Icon(
+                  met! ? Icons.check_circle : Icons.cancel_outlined,
+                  size: 16,
+                  color: met! ? AppColors.good : AppColors.atRisk,
+                ),
+              ],
+            ],
+          ),
+        ),
+        FittedBox(fit: BoxFit.scaleDown, child: MutedText(label, small: true)),
+      ],
     );
   }
 }

@@ -14,9 +14,7 @@ class ReminderService {
   Future<void> init() async {
     await Workmanager().initialize(runBackgroundJob);
     await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-      ),
+      settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')),
       onDidReceiveBackgroundNotificationResponse: onNotificationAnswer,
     );
   }
@@ -72,7 +70,12 @@ class ReminderService {
   }
 
   Future<void> showMessage(String title, String body, {bool private = false}) {
-    return _plugin.show(id: _dailyId, title: title, body: body, notificationDetails: _details(null, private: private));
+    return _plugin.show(
+      id: _dailyId,
+      title: title,
+      body: body,
+      notificationDetails: _details(null, private: private),
+    );
   }
 
   Future<void> showScore(DailyLog log, double? change) {

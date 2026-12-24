@@ -14,16 +14,16 @@ class User {
   final String role;
 
   User.fromJson(Map<String, dynamic> json)
-      : id = json['id'],
-        name = json['name'],
-        email = json['email'],
-        profilePicUrl = json['profile_pic_url'],
-        createdAt = DateTime.parse(json['created_at']).toLocal(),
-        age = json['age'],
-        gender = json['gender'],
-        country = json['country'],
-        goals = json['goals'] ?? {},
-        role = json['role'] ?? 'student';
+    : id = json['id'],
+      name = json['name'],
+      email = json['email'],
+      profilePicUrl = json['profile_pic_url'],
+      createdAt = DateTime.parse(json['created_at']).toLocal(),
+      age = json['age'],
+      gender = json['gender'],
+      country = json['country'],
+      goals = json['goals'] ?? {},
+      role = json['role'] ?? 'student';
 
   bool get isAdmin => role == 'admin';
 
@@ -37,10 +37,7 @@ class User {
 }
 
 class PersonalDetails {
-  PersonalDetails([User? user])
-      : age = user?.age ?? 20,
-        gender = user?.gender,
-        country = user?.country ?? 'Pakistan';
+  PersonalDetails([User? user]) : age = user?.age ?? 20, gender = user?.gender, country = user?.country ?? 'Pakistan';
 
   int age;
   String? gender;
@@ -62,18 +59,18 @@ class DailyLog {
   final Coach? coach;
 
   DailyLog.fromJson(Map<String, dynamic> json)
-      : id = json['id'],
-        date = DateTime.parse(json['date']),
-        score = (json['score'] as num).toDouble(),
-        band = json['band'],
-        estimated = json['estimated'],
-        socialHours = (json['avg_daily_usage_hours'] as num).toDouble(),
-        unlocks = json['daily_unlocks'],
-        stressLevel = json['stress_level'],
-        sleepHours = (json['sleep_hours_per_night'] as num).toDouble(),
-        studyHours = (json['study_hours'] as num).toDouble(),
-        activityHours = (json['physical_activity_hours'] as num).toDouble(),
-        coach = json['coach'] == null ? null : Coach.fromJson(json['coach']);
+    : id = json['id'],
+      date = DateTime.parse(json['date']),
+      score = (json['score'] as num).toDouble(),
+      band = json['band'],
+      estimated = json['estimated'],
+      socialHours = (json['avg_daily_usage_hours'] as num).toDouble(),
+      unlocks = json['daily_unlocks'],
+      stressLevel = json['stress_level'],
+      sleepHours = (json['sleep_hours_per_night'] as num).toDouble(),
+      studyHours = (json['study_hours'] as num).toDouble(),
+      activityHours = (json['physical_activity_hours'] as num).toDouble(),
+      coach = json['coach'] == null ? null : Coach.fromJson(json['coach']);
 }
 
 class Coach {
@@ -82,14 +79,22 @@ class Coach {
   final bool? previousDone;
 
   Coach.fromJson(Map<String, dynamic> json)
-      : mission = json['mission'],
-        message = json['message'],
-        previousDone = json['previous_done'];
+    : mission = json['mission'],
+      message = json['message'],
+      previousDone = json['previous_done'];
 }
 
 class Habit {
-  const Habit(this.key, this.label, this.unit,
-      {required this.goal, this.min = 0, required this.max, this.step = 0.5, this.atMost = false});
+  const Habit(
+    this.key,
+    this.label,
+    this.unit, {
+    required this.goal,
+    this.min = 0,
+    required this.max,
+    this.step = 0.5,
+    this.atMost = false,
+  });
   final String key;
   final String label;
   final String unit;
@@ -145,10 +150,31 @@ class CheckInOptions {
   static const genders = ['Male', 'Female'];
   static const stressLevels = ['Low', 'Medium', 'High', 'Very High'];
   static const countries = [
-    'Pakistan', 'India', 'Bangladesh', 'Sri Lanka', 'Nepal', 'Maldives',
-    'China', 'Japan', 'South Korea', 'Turkey', 'Russia', 'UK', 'Ireland',
-    'Germany', 'France', 'Spain', 'Italy', 'Poland', 'Denmark', 'Switzerland',
-    'USA', 'Canada', 'Mexico', 'Australia', 'Other',
+    'Pakistan',
+    'India',
+    'Bangladesh',
+    'Sri Lanka',
+    'Nepal',
+    'Maldives',
+    'China',
+    'Japan',
+    'South Korea',
+    'Turkey',
+    'Russia',
+    'UK',
+    'Ireland',
+    'Germany',
+    'France',
+    'Spain',
+    'Italy',
+    'Poland',
+    'Denmark',
+    'Switzerland',
+    'USA',
+    'Canada',
+    'Mexico',
+    'Australia',
+    'Other',
   ];
   static final ages = [for (var age = 16; age <= 30; age++) '$age'];
 }
@@ -170,12 +196,20 @@ class DailyQuestion {
 }
 
 const dailyQuestions = [
-  DailyQuestion('stress', 'How stressed were you today?', {'Low': 1, 'Medium': 2, 'High': 3, 'Very High': 4},
-      canType: false),
+  DailyQuestion('stress', 'How stressed were you today?', {
+    'Low': 1,
+    'Medium': 2,
+    'High': 3,
+    'Very High': 4,
+  }, canType: false),
   DailyQuestion('sleep', 'How many hours did you sleep last night?', {'5': 5, '6': 6, '7': 7, '8': 8}, min: 2, max: 12),
   DailyQuestion('study', 'How many hours did you study today?', {'0': 0, '1–2': 1.5, '3–4': 3.5, '5+': 5.5}, max: 14),
-  DailyQuestion('activity', 'How long were you physically active today?',
-      {'None': 0, '30 min': 0.5, '1 h': 1, '2 h': 2}, max: 6),
+  DailyQuestion('activity', 'How long were you physically active today?', {
+    'None': 0,
+    '30 min': 0.5,
+    '1 h': 1,
+    '2 h': 2,
+  }, max: 6),
 ];
 
 String timeAgo(DateTime date) {

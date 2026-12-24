@@ -38,10 +38,7 @@ class _GoalsViewState extends State<GoalsView> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            'Your goals decide which habit your daily mission is about. They do not change your score.',
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          ),
+          const MutedText('Your goals decide which habit your daily mission is about. They do not change your score.'),
           const SizedBox(height: 16),
           for (final habit in habits)
             SliderField(

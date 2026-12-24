@@ -37,18 +37,19 @@ class AppTheme {
     final text = dark ? Colors.white : AppColors.text;
     final rounded = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
 
-    final colors = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      brightness: dark ? Brightness.dark : Brightness.light,
-    ).copyWith(
-      primary: dark ? AppColors.accent : AppColors.primary,
-      onPrimary: dark ? AppColors.primaryDark : Colors.white,
-      surface: surface,
-      onSurfaceVariant: muted,
-      outline: border,
-      outlineVariant: border,
-      error: AppColors.atRisk,
-    );
+    final colors =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: dark ? Brightness.dark : Brightness.light,
+        ).copyWith(
+          primary: dark ? AppColors.accent : AppColors.primary,
+          onPrimary: dark ? AppColors.primaryDark : Colors.white,
+          surface: surface,
+          onSurfaceVariant: muted,
+          outline: border,
+          outlineVariant: border,
+          error: AppColors.atRisk,
+        );
 
     return ThemeData(
       colorScheme: colors,

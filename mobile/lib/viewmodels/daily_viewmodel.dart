@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../models.dart';
 import '../services/api_service.dart';
@@ -27,7 +28,10 @@ class DailyViewModel extends ChangeNotifier {
   double? get changeFromLast => logs.length < 2 ? null : logs[0].score - logs[1].score;
 
   double? get weekAverage {
-    final week = [for (final log in logs) if (DateTime.now().difference(log.date).inDays < 7) log.score];
+    final week = [
+      for (final log in logs)
+        if (DateTime.now().difference(log.date).inDays < 7) log.score,
+    ];
     if (week.isEmpty) return null;
     return week.reduce((a, b) => a + b) / week.length;
   }
@@ -55,6 +59,16 @@ class DailyViewModel extends ChangeNotifier {
     } catch (_) {}
     coachLoading.remove(log.id);
     notifyListeners();
+  }
+
+  String toCsv() {
+    final lines = [
+      'date,score,band,stress,sleep,study,activity,social_media,unlocks,estimated',
+      for (final log in logs)
+        '${DateFormat('yyyy-MM-dd').format(log.date)},${log.score},${log.band},${log.stressLevel},${log.sleepHours},'
+            '${log.studyHours},${log.activityHours},${log.socialHours},${log.unlocks},${log.estimated}',
+    ];
+    return lines.join('\n');
   }
 
   Future<void> load() async {

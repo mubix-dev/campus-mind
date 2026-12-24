@@ -20,26 +20,7 @@ class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
   Future<void> changePhoto(BuildContext context) async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take a photo'),
-              onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
-              onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
-            ),
-          ],
-        ),
-      ),
-    );
+    final source = await showPhotoSourceSheet(context);
     if (source == null) return;
 
     final photo = await ImagePicker().pickImage(source: source, maxWidth: 1024, imageQuality: 85);
@@ -73,19 +54,15 @@ class ProfileView extends StatelessWidget {
 
   Future<void> exportData(BuildContext context) async {
     final user = context.read<AuthViewModel>().user!;
-    final logs = context.read<DailyViewModel>().logs;
-    final lines = [
-      'date,score,band,stress,sleep,study,activity,social_media,unlocks,estimated',
-      for (final log in logs)
-        '${DateFormat('yyyy-MM-dd').format(log.date)},${log.score},${log.band},${log.stressLevel},${log.sleepHours},'
-            '${log.studyHours},${log.activityHours},${log.socialHours},${log.unlocks},${log.estimated}',
-    ];
-    final file = XFile.fromData(utf8.encode(lines.join('\n')), mimeType: 'text/csv');
-    await SharePlus.instance.share(ShareParams(
-      text: 'CampusMind data for ${user.name} (${user.email})',
-      files: [file],
-      fileNameOverrides: ['campusmind_days.csv'],
-    ));
+    final csv = context.read<DailyViewModel>().toCsv();
+    final file = XFile.fromData(utf8.encode(csv), mimeType: 'text/csv');
+    await SharePlus.instance.share(
+      ShareParams(
+        text: 'CampusMind data for ${user.name} (${user.email})',
+        files: [file],
+        fileNameOverrides: ['campusmind_days.csv'],
+      ),
+    );
   }
 
   Future<void> changeTime(BuildContext context) async {
@@ -106,10 +83,8 @@ class ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
     final settings = context.watch<SettingsViewModel>();
-    final days = context.watch<DailyViewModel>().logs.length;
     final user = auth.user;
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
     final isDark = theme.brightness == Brightness.dark;
 
     if (user == null) {
@@ -119,40 +94,8 @@ class ProfileView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                UserAvatar(user: user, radius: 32),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(user.name, style: theme.textTheme.titleMedium),
-                      Text(user.email, style: TextStyle(color: muted)),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Member since ${DateFormat('MMM y').format(user.createdAt)} · $days days tracked',
-                        style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton.outlined(
-                  tooltip: 'Change photo',
-                  icon: const Icon(Icons.edit_outlined, size: 20),
-                  onPressed: auth.isLoading ? null : () => changePhoto(context),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (auth.isLoading) ...[
-          const SizedBox(height: 8),
-          const LinearProgressIndicator(),
-        ],
+        ProfileHeader(onEditPhoto: auth.isLoading ? null : () => changePhoto(context)),
+        if (auth.isLoading) ...[const SizedBox(height: 8), const LinearProgressIndicator()],
 
         const SectionLabel('Preferences'),
         Card(
@@ -223,12 +166,49 @@ class ProfileView extends StatelessWidget {
           label: const Text('Log out'),
         ),
         const SizedBox(height: 16),
-        Text(
-          'CampusMind v$appVersion · Model v$modelVersion',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: muted),
-        ),
+        const MutedText('CampusMind v$appVersion · Model v$modelVersion', small: true, center: true),
       ],
+    );
+  }
+}
+
+class ProfileHeader extends StatelessWidget {
+  const ProfileHeader({super.key, required this.onEditPhoto});
+  final VoidCallback? onEditPhoto;
+
+  @override
+  Widget build(BuildContext context) {
+    final user = context.watch<AuthViewModel>().user!;
+    final days = context.watch<DailyViewModel>().logs.length;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            UserAvatar(user: user, radius: 32),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(user.name, style: Theme.of(context).textTheme.titleMedium),
+                  MutedText(user.email),
+                  const SizedBox(height: 2),
+                  MutedText(
+                    'Member since ${DateFormat('MMM y').format(user.createdAt)} · $days days tracked',
+                    small: true,
+                  ),
+                ],
+              ),
+            ),
+            IconButton.outlined(
+              tooltip: 'Change photo',
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              onPressed: onEditPhoto,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

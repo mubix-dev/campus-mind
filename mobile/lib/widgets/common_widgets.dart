@@ -12,10 +12,7 @@ class BandChip extends StatelessWidget {
     final color = AppColors.band(band);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-      ),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(20)),
       child: Text(
         bandLabel(band),
         style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12),
@@ -55,10 +52,7 @@ class IconBox extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-      ),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
       child: Icon(icon, size: 20, color: color),
     );
   }
@@ -214,9 +208,62 @@ class StatTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(value, style: theme.textTheme.headlineSmall?.copyWith(color: theme.colorScheme.primary)),
-              Text(label, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              MutedText(label, small: true),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class MutedText extends StatelessWidget {
+  const MutedText(this.text, {super.key, this.small = false, this.center = false});
+  final String text;
+  final bool small;
+  final bool center;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = small ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium;
+    return Text(
+      text,
+      textAlign: center ? TextAlign.center : null,
+      style: style?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    );
+  }
+}
+
+class TitledCard extends StatelessWidget {
+  const TitledCard({super.key, required this.title, required this.child, this.icon, this.trailing});
+  final String title;
+  final Widget child;
+  final IconData? icon;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = icon == null ? null : theme.colorScheme.primary;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (icon != null) ...[Icon(icon, color: color), const SizedBox(width: 8)],
+                Expanded(
+                  child: Text(title, style: theme.textTheme.titleMedium?.copyWith(color: color)),
+                ),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: 12),
+            child,
+          ],
         ),
       ),
     );

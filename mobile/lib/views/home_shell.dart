@@ -42,11 +42,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 600;
     const titles = ['CampusMind', 'History', 'Profile'];
-    final pages = [
-      HomeView(onSelectTab: selectTab),
-      const HistoryView(),
-      const ProfileView(),
-    ];
+    final pages = [HomeView(onSelectTab: selectTab), const HistoryView(), const ProfileView()];
 
     return Scaffold(
       appBar: AppBar(title: Text(titles[tab])),

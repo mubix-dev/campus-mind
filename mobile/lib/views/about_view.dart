@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models.dart';
+import '../widgets/common_widgets.dart';
 
 import '../widgets/dialogs.dart';
 import '../widgets/helpline.dart';
@@ -12,7 +13,6 @@ class AboutView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: AppBar(title: const Text('About & help')),
@@ -23,32 +23,36 @@ class AboutView extends StatelessWidget {
           Center(child: SvgPicture.asset('assets/images/campusmind_mark.svg', width: 72)),
           const SizedBox(height: 12),
           Text('CampusMind', textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
-          Text('Version $appVersion · Model $modelVersion', textAlign: TextAlign.center, style: TextStyle(color: muted)),
+          const MutedText('Version $appVersion · Model $modelVersion', center: true),
           const SizedBox(height: 20),
           const InfoCard(
             icon: Icons.psychology_outlined,
             title: 'What is CampusMind?',
-            text: 'A daily habit coach for students. Your phone measures your social media time and unlocks, '
+            text:
+                'A daily habit coach for students. Your phone measures your social media time and unlocks, '
                 'you answer four quick questions, and your score arrives as a notification.',
           ),
           const InfoCard(
             icon: Icons.flag_outlined,
             title: 'Your daily mission',
-            text: 'Each day the app checks which of your missed goals would raise your score the most, '
+            text:
+                'Each day the app checks which of your missed goals would raise your score the most, '
                 'and makes that your mission. The AI coach writes it in friendly words. '
                 'The next day, your data shows if you did it.',
           ),
           const InfoCard(
             icon: Icons.insights_outlined,
             title: 'How your score works',
-            text: 'A machine-learning model trained on student survey data predicts a score from 1 to 10 '
+            text:
+                'A machine-learning model trained on student survey data predicts a score from 1 to 10 '
                 'from your social media hours, phone unlocks, study, physical activity, sleep and stress. '
                 'Your age, gender and country do not change the score.',
           ),
           const InfoCard(
             icon: Icons.lock_outline,
             title: 'Your privacy',
-            text: 'Your days are linked only to your account. The admin only sees totals for groups of 5 or more '
+            text:
+                'Your days are linked only to your account. The admin only sees totals for groups of 5 or more '
                 'people. You can delete your account and all your data at any time from the Profile tab.',
           ),
           TextButton.icon(
@@ -64,11 +68,7 @@ class AboutView extends StatelessWidget {
           const SizedBox(height: 8),
           const HelpCard(),
           const SizedBox(height: 16),
-          Text(
-            'CampusMind is a self-check tool, not a medical diagnosis.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-          ),
+          const MutedText('CampusMind is a self-check tool, not a medical diagnosis.', small: true, center: true),
         ],
       ),
     );

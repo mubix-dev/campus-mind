@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../viewmodels/auth_viewmodel.dart';
 import '../widgets/common_widgets.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/form_fields.dart';
 
 class ForgotPasswordView extends StatefulWidget {
   const ForgotPasswordView({super.key, this.email = ''});
@@ -18,7 +19,6 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   final codeCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
   bool codeSent = false;
-  bool hidePassword = true;
 
   @override
   void initState() {
@@ -54,47 +54,24 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Forgot password')),
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Text(
+          MutedText(
             codeSent
                 ? 'We sent a 6-digit code to ${emailCtrl.text.trim()}. Enter it and choose a new password.'
                 : 'Enter your email and we will send you a code to reset your password.',
-            style: TextStyle(color: muted),
           ),
           const SizedBox(height: 24),
-          TextField(
-            controller: emailCtrl,
-            enabled: !codeSent,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Email', hintText: 'you@email.com'),
-          ),
+          EmailField(controller: emailCtrl, enabled: !codeSent),
           if (codeSent) ...[
             const SizedBox(height: 16),
-            TextField(
-              controller: codeCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              decoration: const InputDecoration(labelText: 'Code', counterText: ''),
-            ),
+            CodeField(controller: codeCtrl),
             const SizedBox(height: 16),
-            TextField(
-              controller: passwordCtrl,
-              obscureText: hidePassword,
-              decoration: InputDecoration(
-                labelText: 'New password',
-                hintText: 'At least 8 characters',
-                suffixIcon: IconButton(
-                  icon: Icon(hidePassword ? Icons.visibility_off : Icons.visibility, size: 20),
-                  onPressed: () => setState(() => hidePassword = !hidePassword),
-                ),
-              ),
-            ),
+            PasswordField(controller: passwordCtrl, label: 'New password', hint: 'At least 8 characters'),
           ],
           const SizedBox(height: 20),
           ErrorText(auth.error),
@@ -106,7 +83,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
           if (codeSent) ...[
             const SizedBox(height: 8),
             TextButton(onPressed: auth.isLoading ? null : sendCode, child: const Text('Send a new code')),
-            Text("Can't find it? Look in your spam folder.", textAlign: TextAlign.center, style: TextStyle(color: muted)),
+            const MutedText("Can't find it? Look in your spam folder.", center: true),
           ],
         ],
       ),
