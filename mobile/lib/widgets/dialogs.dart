@@ -94,7 +94,7 @@ void showBandInfoSheet(BuildContext context) {
       Text(bandDescription(band)),
       const SizedBox(height: 16),
     ],
-    const MutedText('CampusMind is a self-check tool, not a medical diagnosis.', small: true),
+    const MutedText('DayWise is a self-check tool, not a medical diagnosis.', small: true),
   ]);
 }
 

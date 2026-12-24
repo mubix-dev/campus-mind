@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
 
 
 
-app = FastAPI(title="CampusMind", lifespan=lifespan)
+app = FastAPI(title="DayWise", lifespan=lifespan)
 
 app.include_router(user_router,prefix="/api/v1")
 app.include_router(daily_log_router,prefix="/api/v1")

@@ -58,9 +58,9 @@ class ProfileView extends StatelessWidget {
     final file = XFile.fromData(utf8.encode(csv), mimeType: 'text/csv');
     await SharePlus.instance.share(
       ShareParams(
-        text: 'CampusMind data for ${user.name} (${user.email})',
+        text: 'DayWise data for ${user.name} (${user.email})',
         files: [file],
-        fileNameOverrides: ['campusmind_days.csv'],
+        fileNameOverrides: ['daywise_days.csv'],
       ),
     );
   }
@@ -71,7 +71,7 @@ class ProfileView extends StatelessWidget {
     if (time == null) return;
     final allowed = await settings.setDailyTime(time);
     if (!allowed && context.mounted) {
-      showMessage(context, 'Allow notifications for CampusMind in your phone settings first');
+      showMessage(context, 'Allow notifications for DayWise in your phone settings first');
     }
   }
 
@@ -166,7 +166,7 @@ class ProfileView extends StatelessWidget {
           label: const Text('Log out'),
         ),
         const SizedBox(height: 16),
-        const MutedText('CampusMind v$appVersion · Model v$modelVersion', small: true, center: true),
+        const MutedText('DayWise v$appVersion · Model v$modelVersion', small: true, center: true),
       ],
     );
   }

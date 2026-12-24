@@ -22,7 +22,7 @@ class ResultView extends StatelessWidget {
     SharePlus.instance.share(
       ShareParams(
         text:
-            'My CampusMind wellbeing score on $date: '
+            'My DayWise wellbeing score on $date: '
             '${log.score.toStringAsFixed(1)}/10 (${bandLabel(log.band)}).',
       ),
     );

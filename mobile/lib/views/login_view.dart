@@ -86,7 +86,7 @@ class _LoginViewState extends State<LoginView> {
                   alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Text('New to CampusMind?'),
+                    const Text('New to DayWise?'),
                     TextButton(
                       onPressed: () => Navigator.pushNamed(context, Routes.register),
                       child: const Text('Create an account'),

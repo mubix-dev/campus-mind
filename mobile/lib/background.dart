@@ -60,7 +60,7 @@ void runBackgroundJob() {
         final logs = await api.getDailyLogs();
         await reminders.showScore(log, logs.length < 2 ? null : logs[0].score - logs[1].score);
       } else if (!estimated) {
-        await reminders.showMessage('One more step', 'Open CampusMind to finish your daily check.');
+        await reminders.showMessage('One more step', 'Open DayWise to finish your daily check.');
       }
       return true;
     } on DioException catch (e) {
@@ -68,7 +68,7 @@ void runBackgroundJob() {
       if (code >= 500) return false;
       await reminders.showMessage(
         "Couldn't get your score",
-        code == 401 ? 'Open CampusMind and log in again.' : 'Open CampusMind to finish your daily check.',
+        code == 401 ? 'Open DayWise and log in again.' : 'Open DayWise to finish your daily check.',
       );
       return true;
     }

@@ -22,12 +22,12 @@ class AboutView extends StatelessWidget {
           const SizedBox(height: 8),
           Center(child: SvgPicture.asset('assets/images/campusmind_mark.svg', width: 72)),
           const SizedBox(height: 12),
-          Text('CampusMind', textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
+          Text('DayWise', textAlign: TextAlign.center, style: theme.textTheme.headlineSmall),
           const MutedText('Version $appVersion · Model $modelVersion', center: true),
           const SizedBox(height: 20),
           const InfoCard(
             icon: Icons.psychology_outlined,
-            title: 'What is CampusMind?',
+            title: 'What is DayWise?',
             text:
                 'A daily habit coach for students. Your phone measures your social media time and unlocks, '
                 'you answer four quick questions, and your score arrives as a notification.',
@@ -68,7 +68,7 @@ class AboutView extends StatelessWidget {
           const SizedBox(height: 8),
           const HelpCard(),
           const SizedBox(height: 16),
-          const MutedText('CampusMind is a self-check tool, not a medical diagnosis.', small: true, center: true),
+          const MutedText('DayWise is a self-check tool, not a medical diagnosis.', small: true, center: true),
         ],
       ),
     );

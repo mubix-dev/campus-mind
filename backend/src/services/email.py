@@ -15,7 +15,7 @@ async def send_email(to: str, subject: str, html: str):
             BREVO_URL,
             headers={"api-key": settings.BREVO_API_KEY},
             json={
-                "sender": {"name": "CampusMind", "email": settings.MAIL_FROM},
+                "sender": {"name": "DayWise", "email": settings.MAIL_FROM},
                 "to": [{"email": to}],
                 "subject": subject,
                 "htmlContent": html,
@@ -29,18 +29,18 @@ async def send_email(to: str, subject: str, html: str):
 def layout(title: str, body: str) -> str:
     return f"""
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1D2A24">
-  <h2 style="color:#1E7566;margin:0 0 4px">CampusMind</h2>
+  <h2 style="color:#1E7566;margin:0 0 4px">DayWise</h2>
   <h3 style="margin:16px 0 8px">{title}</h3>
   {body}
-  <p style="color:#4F5F57;font-size:12px;margin-top:32px">CampusMind is a self-check tool, not a medical diagnosis.</p>
+  <p style="color:#4F5F57;font-size:12px;margin-top:32px">DayWise is a self-check tool, not a medical diagnosis.</p>
 </div>"""
 
 
 async def send_code(to: str, name: str, code: str, purpose: str):
     if purpose == "verify":
-        subject, title, reason = "Your CampusMind code", "Confirm your email", "to confirm your email"
+        subject, title, reason = "Your DayWise code", "Confirm your email", "to confirm your email"
     else:
-        subject, title, reason = "Reset your CampusMind password", "Reset your password", "to choose a new password"
+        subject, title, reason = "Reset your DayWise password", "Reset your password", "to choose a new password"
     body = f"""
   <p>Hi {escape(name)},</p>
   <p>Enter this code in the app {reason}:</p>
@@ -51,7 +51,7 @@ async def send_code(to: str, name: str, code: str, purpose: str):
 
 async def send_welcome(to: str, name: str):
     body = f"""
-  <p>Hi {escape(name)}, welcome to CampusMind!</p>
+  <p>Hi {escape(name)}, welcome to DayWise!</p>
   <p>Here is how it works:</p>
   <ol>
     <li>Choose the time of your daily check.</li>
@@ -59,8 +59,8 @@ async def send_welcome(to: str, name: str):
     <li>Get your wellbeing score and one small mission for the next day.</li>
   </ol>
   <p>Your phone measures your social media time and unlocks, so you never have to type them.</p>
-  <p>Take care,<br>The CampusMind team</p>"""
+  <p>Take care,<br>The DayWise team</p>"""
     try:
-        await send_email(to, "Welcome to CampusMind", layout("Welcome!", body))
+        await send_email(to, "Welcome to DayWise", layout("Welcome!", body))
     except Exception as e:
         print("Welcome email failed:", e)

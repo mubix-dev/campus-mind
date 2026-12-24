@@ -24,18 +24,18 @@ void main() async {
         ChangeNotifierProvider.value(value: locator<SettingsViewModel>()),
         ChangeNotifierProvider.value(value: locator<AdminViewModel>()),
       ],
-      child: const CampusMindApp(),
+      child: const DayWiseApp(),
     ),
   );
 }
 
-class CampusMindApp extends StatelessWidget {
-  const CampusMindApp({super.key});
+class DayWiseApp extends StatelessWidget {
+  const DayWiseApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'CampusMind',
+      title: 'DayWise',
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       theme: AppTheme.light,

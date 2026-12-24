@@ -57,7 +57,7 @@ class _SetupViewState extends State<SetupView> {
   Future<void> finish() async {
     final allowed = await context.read<SettingsViewModel>().setDailyTime(time);
     if (!mounted) return;
-    if (!allowed) showMessage(context, 'Notifications are off, so CampusMind cannot ask you each day.');
+    if (!allowed) showMessage(context, 'Notifications are off, so DayWise cannot ask you each day.');
     Navigator.pushNamedAndRemoveUntil(context, Routes.home, (route) => false);
   }
 
@@ -138,7 +138,7 @@ class PhoneAccessStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('CampusMind reads two numbers from your phone, so you never have to type them:'),
+        const Text('DayWise reads two numbers from your phone, so you never have to type them:'),
         const SizedBox(height: 16),
         const ListTile(
           contentPadding: EdgeInsets.zero,
@@ -153,7 +153,7 @@ class PhoneAccessStep extends StatelessWidget {
         const SizedBox(height: 8),
         const MutedText(
           'Only these two totals leave your phone. It never reads your messages or what you look at. '
-          'The admin of CampusMind only sees totals for groups of 5 or more people, never you.',
+          'The admin of DayWise only sees totals for groups of 5 or more people, never you.',
         ),
         const SizedBox(height: 20),
         OutlinedButton.icon(
@@ -164,7 +164,7 @@ class PhoneAccessStep extends StatelessWidget {
         if (!allowed) ...[
           const SizedBox(height: 16),
           const MutedText(
-            'Is the switch blocked? Open your phone settings > Apps > CampusMind, tap the three dots '
+            'Is the switch blocked? Open your phone settings > Apps > DayWise, tap the three dots '
             'and choose "Allow restricted settings". Then try again.',
           ),
         ],
@@ -198,7 +198,7 @@ class DailyTimeStep extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const MutedText(
-          'If the question does not arrive: open your phone settings > Apps > CampusMind. Under Battery, '
+          'If the question does not arrive: open your phone settings > Apps > DayWise. Under Battery, '
           'choose "No restrictions". On Xiaomi, Redmi and POCO phones, also turn on "Autostart".',
         ),
       ],

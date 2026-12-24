@@ -132,7 +132,7 @@ class _RegisterViewState extends State<RegisterView> {
                     onChanged: (value) => setState(() => agreed = value!),
                     controlAffinity: ListTileControlAffinity.leading,
                     title: const Text(
-                      'I understand CampusMind stores my answers and scores to show my history, '
+                      'I understand DayWise stores my answers and scores to show my history, '
                       'and that results are a self-assessment, not a diagnosis.',
                       style: TextStyle(fontSize: 13),
                     ),

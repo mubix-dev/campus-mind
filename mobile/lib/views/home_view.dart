@@ -260,7 +260,7 @@ class WelcomeCard extends StatelessWidget {
           children: [
             Icon(Icons.spa_outlined, size: 36, color: theme.colorScheme.primary),
             const SizedBox(height: 12),
-            Text('Welcome to CampusMind', style: theme.textTheme.titleLarge),
+            Text('Welcome to DayWise', style: theme.textTheme.titleLarge),
             const SizedBox(height: 6),
             const MutedText(
               'Your phone measures your social media time and unlocks. You answer four quick questions a day '

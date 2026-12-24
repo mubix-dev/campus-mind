@@ -54,11 +54,11 @@ class _SplashViewState extends State<SplashView> {
             const SizedBox(height: 24),
             const Text.rich(
               TextSpan(
-                text: 'Campus',
+                text: 'Day',
                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 34),
                 children: [
                   TextSpan(
-                    text: 'Mind',
+                    text: 'Wise',
                     style: TextStyle(color: AppColors.accent),
                   ),
                 ],

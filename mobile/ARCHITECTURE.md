@@ -1,6 +1,6 @@
-# CampusMind 2.0: architecture cheat-sheet (for the viva)
+# DayWise 2.0: architecture cheat-sheet (for the viva)
 
-CampusMind is a daily habit coach for students. Every day at a time the user picks, a notification asks four
+DayWise is a daily habit coach for students. Every day at a time the user picks, a notification asks four
 questions (stress, sleep, study, activity). The phone measures social media time and unlocks by itself. The
 backend predicts a wellbeing score from 1 to 10, picks one mission for the next day, and the score arrives in
 the same notification.
@@ -131,7 +131,7 @@ Before a demo, open https://campus-mind-u5cg.onrender.com/api/v1/health to wake 
 
 To test the daily notification, use the release APK, not `flutter run`: stopping a `flutter run` session can
 delete the alarm. On Xiaomi, Redmi and POCO phones, turn on **Autostart** and set Battery saver to
-**No restrictions** for CampusMind.
+**No restrictions** for DayWise.
 
 To use the backend on your laptop instead:
 ```bash
